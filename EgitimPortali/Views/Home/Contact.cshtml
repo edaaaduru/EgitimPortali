@@ -1,0 +1,66 @@
+@model ContactMessageModel
+@{
+    ViewData["Title"] = "İletişim";
+}
+
+<div class="page-header">
+    <div class="container">
+        <h1>İletişim</h1>
+        <p>Soru, öneri ve görüşleriniz için bize yazın</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h5 class="mb-3">İletişim Bilgileri</h5>
+                    <p><i class="fas fa-envelope text-primary me-2"></i>info@egitimportali.com</p>
+                    <p><i class="fas fa-phone text-primary me-2"></i>0 (212) 000 00 00</p>
+                    <p class="mb-0"><i class="fas fa-map-marker-alt text-primary me-2"></i>Türkiye</p>
+                    <hr>
+                    <p class="small text-muted mb-0">Mesajlarınız yönetim paneline iletilir ve en kısa sürede yanıtlanır.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <form asp-action="Contact" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="FullName" class="form-label"></label>
+                                <input asp-for="FullName" class="form-control" />
+                                <span asp-validation-for="FullName" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Email" class="form-label"></label>
+                                <input asp-for="Email" class="form-control" />
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="Subject" class="form-label"></label>
+                                <input asp-for="Subject" class="form-control" />
+                                <span asp-validation-for="Subject" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="Message" class="form-label"></label>
+                                <textarea asp-for="Message" class="form-control" rows="6"></textarea>
+                                <span asp-validation-for="Message" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary px-4"><i class="fas fa-paper-plane me-1"></i> Gönder</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

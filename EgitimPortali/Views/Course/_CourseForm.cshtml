@@ -1,0 +1,73 @@
+@model CourseModel
+@{
+    var isAdmin = User.IsInRole("Admin");
+}
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<input type="hidden" asp-for="Id" />
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="form-group">
+            <label asp-for="Title"></label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger small"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="ShortDescription"></label>
+            <input asp-for="ShortDescription" class="form-control" maxlength="250" />
+            <span asp-validation-for="ShortDescription" class="text-danger small"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="Description"></label>
+            <textarea asp-for="Description" class="form-control" rows="7"></textarea>
+            <span asp-validation-for="Description" class="text-danger small"></span>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="form-group">
+            <label asp-for="CategoryId"></label>
+            <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-control">
+                <option value="0">-- Seçiniz --</option>
+            </select>
+            <span asp-validation-for="CategoryId" class="text-danger small"></span>
+        </div>
+        @if (isAdmin)
+        {
+            <div class="form-group">
+                <label asp-for="InstructorId"></label>
+                <select asp-for="InstructorId" asp-items="ViewBag.Instructors" class="form-control"></select>
+            </div>
+        }
+        <div class="form-group">
+            <label asp-for="Level"></label>
+            <select asp-for="Level" asp-items="ViewBag.Levels" class="form-control"></select>
+            <span asp-validation-for="Level" class="text-danger small"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="Price"></label>
+            <input asp-for="Price" class="form-control" type="number" min="0" step="0.01" />
+            <span asp-validation-for="Price" class="text-danger small"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="PhotoFile"></label>
+            @if (!string.IsNullOrEmpty(Model.ImageUrl))
+            {
+                <img src="~/coursePhotos/@Model.ImageUrl" class="img-fluid rounded mb-2 d-block" alt="Kurs görseli">
+            }
+            <input asp-for="PhotoFile" type="file" class="form-control-file" accept="image/*" />
+            <span asp-validation-for="PhotoFile" class="text-danger small"></span>
+        </div>
+        <div class="form-group form-check">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label class="form-check-label" asp-for="IsActive">Yayında</label>
+        </div>
+        @if (isAdmin)
+        {
+            <div class="form-group form-check">
+                <input asp-for="IsFeatured" class="form-check-input" />
+                <label asp-for="IsFeatured" class="form-check-label"></label>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,271 @@
+@model CourseDetailModel
+@{
+    ViewData["Title"] = Model.Course.Title;
+    var c = Model.Course;
+}
+
+<!-- Kurs başlığı -->
+<section class="course-hero">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb small mb-2">
+                        <li class="breadcrumb-item"><a asp-controller="Catalog" asp-action="Index">Kurslar</a></li>
+                        <li class="breadcrumb-item"><a asp-controller="Catalog" asp-action="Index" asp-route-categoryId="@c.CategoryId">@c.CategoryName</a></li>
+                    </ol>
+                </nav>
+                @if (!c.IsActive)
+                {
+                    <span class="badge bg-warning text-dark mb-2">Pasif kurs - sadece siz görüyorsunuz</span>
+                }
+                <h1>@c.Title</h1>
+                <p class="lead">@c.ShortDescription</p>
+                <div class="d-flex flex-wrap gap-3 align-items-center small">
+                    @if (c.ReviewCount > 0)
+                    {
+                        <span><span class="rating-number text-warning">@c.AverageRating.ToString("0.0")</span> @StarHelper.Render(c.AverageRating) (@c.ReviewCount değerlendirme)</span>
+                    }
+                    <span><i class="fas fa-user-graduate me-1"></i>@c.StudentCount öğrenci</span>
+                    <span><i class="fas fa-signal me-1"></i>@c.Level</span>
+                </div>
+                <p class="small mt-2 mb-0">
+                    Eğitmen: <a asp-controller="Catalog" asp-action="Instructor" asp-route-id="@c.InstructorId">@c.InstructorName</a>
+                    · Son güncelleme: @c.Updated.ToString("MM/yyyy")
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container mt-4">
+    <div class="row g-4">
+        <!-- Sol: içerik -->
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h2 class="h4">Kurs Hakkında</h2>
+                    <p class="mb-0" style="white-space:pre-line;">@c.Description</p>
+                </div>
+            </div>
+
+            <!-- Müfredat -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h4 mb-0">Kurs İçeriği</h2>
+                        <span class="small text-muted">@c.LessonCount ders · @c.TotalMinutes dakika</span>
+                    </div>
+                    <div class="list-group curriculum">
+                        @foreach (var lesson in Model.Lessons)
+                        {
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <i class="far fa-play-circle text-primary me-2"></i>
+                                    <span class="text-muted me-1">@lesson.OrderNo.</span> @lesson.Title
+                                </div>
+                                <div class="text-nowrap">
+                                    @if (Model.IsEnrolled || lesson.IsPreview)
+                                    {
+                                        <a asp-controller="Learn" asp-action="Watch" asp-route-courseId="@c.Id" asp-route-lessonId="@lesson.Id"
+                                           class="btn btn-sm @(Model.IsEnrolled ? "btn-outline-primary" : "btn-outline-success") me-2">
+                                            @(Model.IsEnrolled ? "İzle" : "Önizle")
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <i class="fas fa-lock text-muted me-2" title="Kayıt olunca açılır"></i>
+                                    }
+                                    <span class="small text-muted">@lesson.DurationMinutes dk</span>
+                                </div>
+                            </div>
+                        }
+                        @if (!Model.Lessons.Any())
+                        {
+                            <div class="list-group-item text-muted">Bu kursa henüz ders eklenmemiş.</div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Eğitmen -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h2 class="h4 mb-3">Eğitmen</h2>
+                    <div class="d-flex align-items-center">
+                        <img src="~/userPhotos/@Model.Instructor.PhotoUrl" class="rounded-circle avatar-lg me-3" alt="@Model.Instructor.FullName">
+                        <div>
+                            <h3 class="h5 mb-1">
+                                <a asp-controller="Catalog" asp-action="Instructor" asp-route-id="@Model.Instructor.Id" class="text-decoration-none">@Model.Instructor.FullName</a>
+                            </h3>
+                            <p class="small text-muted mb-0">@Model.Instructor.Bio</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Yorumlar -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h2 class="h4 mb-3">Öğrenci Yorumları</h2>
+
+                    @if (Model.Reviews.Any())
+                    {
+                        <div class="row align-items-center mb-4">
+                            <div class="col-md-4 text-center">
+                                <div class="display-5 fw-bold text-warning">@c.AverageRating.ToString("0.0")</div>
+                                @StarHelper.Render(c.AverageRating)
+                                <div class="small text-muted">Kurs puanı</div>
+                            </div>
+                            <div class="col-md-8">
+                                @for (int star = 5; star >= 1; star--)
+                                {
+                                    var percent = Model.Reviews.Count == 0 ? 0 : Model.RatingCounts[star] * 100 / Model.Reviews.Count;
+                                    <div class="d-flex align-items-center small mb-1">
+                                        <span class="me-2 text-nowrap" style="width:55px;">@star <i class="fas fa-star text-warning"></i></span>
+                                        <div class="progress flex-grow-1 rating-bar">
+                                            <div class="progress-bar bg-warning" style="width:@percent%"></div>
+                                        </div>
+                                        <span class="ms-2 text-muted" style="width:40px;">%@percent</span>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        @foreach (var r in Model.Reviews)
+                        {
+                            <div class="d-flex border-top pt-3 mb-3">
+                                <img src="~/userPhotos/@r.UserPhotoUrl" class="rounded-circle avatar-md me-3" alt="@r.UserFullName">
+                                <div>
+                                    <div class="fw-semibold">@r.UserFullName</div>
+                                    <div class="small">@StarHelper.Render(r.Rating) <span class="text-muted ms-1">@r.Created.ToString("dd.MM.yyyy")</span></div>
+                                    <p class="mb-0 mt-1">@r.Comment</p>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted">Bu kurs için henüz yorum yapılmamış.</p>
+                    }
+
+                    @if (Model.IsEnrolled && !Model.HasReviewed)
+                    {
+                        <div class="border-top pt-3 mt-3">
+                            <h3 class="h5">Kursu Değerlendir</h3>
+                            <form asp-controller="Learn" asp-action="AddReview" method="post">
+                                <input type="hidden" name="CourseId" value="@c.Id" />
+                                <div class="mb-2">
+                                    <label class="form-label small" for="Rating">Puanınız</label>
+                                    <select id="Rating" name="Rating" class="form-select form-select-sm" style="max-width:200px;">
+                                        <option value="5">★★★★★ (5)</option>
+                                        <option value="4">★★★★ (4)</option>
+                                        <option value="3">★★★ (3)</option>
+                                        <option value="2">★★ (2)</option>
+                                        <option value="1">★ (1)</option>
+                                    </select>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small" for="Comment">Yorumunuz</label>
+                                    <textarea id="Comment" name="Comment" class="form-control" rows="3" required maxlength="1000"></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-sm">Gönder</button>
+                                <span class="small text-muted ms-2">Yorumlar yönetici onayından sonra yayınlanır.</span>
+                            </form>
+                        </div>
+                    }
+                    else if (Model.HasReviewed)
+                    {
+                        <div class="alert alert-info small mt-3 mb-0">Bu kursu değerlendirdiniz. Teşekkürler!</div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Sağ: kayıt kartı -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow sticky-card">
+                <img src="~/coursePhotos/@c.ImageUrl" class="card-img-top" alt="@c.Title">
+                <div class="card-body p-4">
+                    <div class="h3 fw-bold text-success mb-3">@c.PriceText</div>
+
+                    <div id="enrollArea">
+                        @if (Model.IsEnrolled)
+                        {
+                            <div class="mb-2 small d-flex justify-content-between">
+                                <span>İlerlemeniz</span><span class="fw-semibold">%@Model.ProgressPercent</span>
+                            </div>
+                            <div class="progress mb-3" style="height:10px;">
+                                <div class="progress-bar bg-success" style="width:@Model.ProgressPercent%"></div>
+                            </div>
+                            <a asp-controller="Learn" asp-action="Watch" asp-route-courseId="@c.Id" class="btn btn-primary w-100 mb-2">
+                                <i class="fas fa-play me-1"></i> @(Model.ProgressPercent > 0 ? "Derse Devam Et" : "Derse Başla")
+                            </a>
+                            @if (Model.ProgressPercent == 100)
+                            {
+                                <a asp-controller="Learn" asp-action="Certificate" asp-route-courseId="@c.Id" class="btn btn-warning w-100">
+                                    <i class="fas fa-award me-1"></i> Sertifikamı Görüntüle
+                                </a>
+                            }
+                        }
+                        else if (User.Identity.IsAuthenticated)
+                        {
+                            <button type="button" id="btnEnroll" class="btn btn-primary btn-lg w-100" data-course-id="@c.Id">
+                                <i class="fas fa-user-plus me-1"></i> Kursa Kayıt Ol
+                            </button>
+                        }
+                        else
+                        {
+                            <a asp-controller="Home" asp-action="Login" asp-route-returnUrl="@Url.Action("Detail", "Catalog", new { id = c.Id })" class="btn btn-primary btn-lg w-100">
+                                Kayıt olmak için giriş yapın
+                            </a>
+                        }
+                    </div>
+
+                    <hr>
+                    <h6>Bu kurs şunları içerir:</h6>
+                    <ul class="list-unstyled small mb-0">
+                        <li class="mb-1"><i class="far fa-play-circle fa-fw text-primary me-1"></i>@c.LessonCount ders</li>
+                        <li class="mb-1"><i class="far fa-clock fa-fw text-primary me-1"></i>Toplam @c.TotalMinutes dakika</li>
+                        <li class="mb-1"><i class="fas fa-signal fa-fw text-primary me-1"></i>@c.Level seviye</li>
+                        <li class="mb-1"><i class="fas fa-mobile-alt fa-fw text-primary me-1"></i>Mobil ve bilgisayardan erişim</li>
+                        <li><i class="fas fa-award fa-fw text-primary me-1"></i>Tamamlama sertifikası</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // AJAX: Sayfa yenilenmeden kursa kayıt
+        $('#btnEnroll').on('click', function () {
+            var btn = $(this);
+            btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Kaydediliyor...');
+
+            $.ajax({
+                url: '@Url.Action("Enroll", "Learn")',
+                type: 'POST',
+                data: { courseId: btn.data('course-id'), __RequestVerificationToken: getToken() },
+                success: function (result) {
+                    if (result.status) {
+                        showToast(result.message, 'success');
+                        $('#enrollArea').html(
+                            '<div class="alert alert-success small"><i class="fas fa-check-circle me-1"></i>' + result.message + '</div>' +
+                            '<a href="' + result.redirectUrl + '" class="btn btn-primary w-100"><i class="fas fa-play me-1"></i> Derse Başla</a>');
+                        setTimeout(function () { window.location.href = result.redirectUrl; }, 1500);
+                    } else {
+                        showToast(result.message, 'danger');
+                        btn.prop('disabled', false).html('<i class="fas fa-user-plus me-1"></i> Kursa Kayıt Ol');
+                    }
+                },
+                error: function () {
+                    showToast('Bir hata oluştu, lütfen tekrar deneyiniz.', 'danger');
+                    btn.prop('disabled', false).html('<i class="fas fa-user-plus me-1"></i> Kursa Kayıt Ol');
+                }
+            });
+        });
+    </script>
+}

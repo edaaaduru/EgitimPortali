@@ -1,0 +1,75 @@
+@model List<CourseModel>
+@{
+    ViewData["Title"] = User.IsInRole("Admin") ? "Kurslar" : "Kurslarım";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold text-primary">@ViewData["Title"]</h6>
+        <a asp-action="Add" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Yeni Kurs</a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="thead-light">
+                    <tr>
+                        <th>Görsel</th><th>Kurs Adı</th><th>Kategori</th><th>Eğitmen</th>
+                        <th class="text-center">Ders</th><th class="text-center">Öğrenci</th><th>Puan</th><th>Durum</th><th class="text-right">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><img src="~/coursePhotos/@item.ImageUrl" class="img-thumb" alt="@item.Title"></td>
+                            <td>
+                                <div class="font-weight-bold">@item.Title</div>
+                                <small class="text-muted">@item.Level · @item.PriceText</small>
+                                @if (item.IsFeatured)
+                                {
+                                    <span class="badge badge-warning ml-1">Öne Çıkan</span>
+                                }
+                            </td>
+                            <td>@item.CategoryName</td>
+                            <td>@item.InstructorName</td>
+                            <td class="text-center">@item.LessonCount</td>
+                            <td class="text-center">@item.StudentCount</td>
+                            <td>
+                                @if (item.ReviewCount > 0)
+                                {
+                                    @StarHelper.Render(item.AverageRating)
+                                    <small class="text-muted">(@item.ReviewCount)</small>
+                                }
+                                else
+                                {
+                                    <small class="text-muted">-</small>
+                                }
+                            </td>
+                            <td>
+                                @if (item.IsActive)
+                                {
+                                    <span class="badge badge-success">Yayında</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-secondary">Pasif</span>
+                                }
+                            </td>
+                            <td class="text-right text-nowrap">
+                                <a asp-controller="Lesson" asp-action="Index" asp-route-courseId="@item.Id" class="btn btn-info btn-sm" title="Dersler"><i class="fas fa-list-ol"></i> Dersler</a>
+                                <a asp-controller="Catalog" asp-action="Detail" asp-route-id="@item.Id" target="_blank" class="btn btn-outline-secondary btn-sm" title="Sitede Gör"><i class="fas fa-eye"></i></a>
+                                <a asp-action="Update" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm" title="Düzenle"><i class="fas fa-edit"></i></a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger btn-sm" title="Sil"><i class="fas fa-trash"></i></a>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr><td colspan="9" class="text-center text-muted py-4">Henüz kurs eklenmemiş.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card-footer small text-muted">Toplam Kurs Sayısı: @Model.Count</div>
+</div>

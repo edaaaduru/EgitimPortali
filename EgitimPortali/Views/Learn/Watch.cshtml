@@ -1,0 +1,186 @@
+@model WatchModel
+@{
+    ViewData["Title"] = Model.CurrentLesson.Title + " - " + Model.Course.Title;
+    var isEnrolled = (bool)ViewBag.IsEnrolled;
+    var lesson = Model.CurrentLesson;
+    var isDone = Model.CompletedLessonIds.Contains(lesson.Id);
+}
+
+<div class="bg-white border-bottom py-3 mb-4">
+    <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <a asp-controller="Catalog" asp-action="Detail" asp-route-id="@Model.Course.Id" class="small text-decoration-none">
+                <i class="fas fa-arrow-left me-1"></i> Kurs sayfasına dön
+            </a>
+            <h1 class="h5 mb-0 mt-1">@Model.Course.Title</h1>
+        </div>
+        @if (!isEnrolled)
+        {
+            <span class="badge bg-success">Önizleme Dersi</span>
+        }
+    </div>
+</div>
+
+<div class="container">
+    <div class="row g-4">
+        <!-- Ders içeriği -->
+        <div class="col-lg-8">
+            @if (!string.IsNullOrEmpty(lesson.EmbedUrl))
+            {
+                <div class="ratio ratio-16x9 video-box mb-3">
+                    <iframe src="@lesson.EmbedUrl" title="@lesson.Title" allowfullscreen
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+                </div>
+            }
+            else
+            {
+                <div class="lesson-placeholder mb-3">
+                    <i class="fas fa-book-reader mb-2"></i>
+                    <div class="fw-semibold">Okuma Dersi</div>
+                </div>
+            }
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                        <div>
+                            <div class="small text-muted">Ders @lesson.OrderNo · @lesson.DurationMinutes dakika</div>
+                            <h2 class="h4 mb-0">@lesson.Title</h2>
+                        </div>
+                        @if (isEnrolled)
+                        {
+                            <button type="button" id="btnToggle" data-lesson-id="@lesson.Id"
+                                    class="btn @(isDone ? "btn-success" : "btn-outline-success")">
+                                <i class="fas @(isDone ? "fa-check-circle" : "fa-circle") me-1"></i>
+                                <span>@(isDone ? "Tamamlandı" : "Tamamlandı olarak işaretle")</span>
+                            </button>
+                        }
+                    </div>
+                    <div class="lesson-content" style="white-space:pre-line;">@lesson.Content</div>
+
+                    <div class="d-flex justify-content-between border-top pt-3 mt-4">
+                        @if (Model.PrevLessonId.HasValue)
+                        {
+                            <a asp-action="Watch" asp-route-courseId="@Model.Course.Id" asp-route-lessonId="@Model.PrevLessonId" class="btn btn-outline-secondary">
+                                <i class="fas fa-chevron-left me-1"></i> Önceki Ders
+                            </a>
+                        }
+                        else
+                        {
+                            <span></span>
+                        }
+                        @if (Model.NextLessonId.HasValue)
+                        {
+                            <a asp-action="Watch" asp-route-courseId="@Model.Course.Id" asp-route-lessonId="@Model.NextLessonId" class="btn btn-primary">
+                                Sonraki Ders <i class="fas fa-chevron-right ms-1"></i>
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ders listesi ve ilerleme -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm sticky-card">
+                <div class="card-body">
+                    @if (isEnrolled)
+                    {
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span class="fw-semibold">Kurs İlerlemesi</span>
+                            <span id="progressText" class="fw-semibold">%@Model.ProgressPercent</span>
+                        </div>
+                        <div class="progress mb-3" style="height:10px;">
+                            <div id="progressBar" class="progress-bar bg-success" role="progressbar" style="width:@Model.ProgressPercent%"
+                                 aria-valuenow="@Model.ProgressPercent" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                        <div id="certificateArea" class="@(Model.IsCourseCompleted ? "" : "d-none") mb-3">
+                            <a asp-action="Certificate" asp-route-courseId="@Model.Course.Id" class="btn btn-warning w-100">
+                                <i class="fas fa-award me-1"></i> Sertifikanı Al
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info small">
+                            Tüm derslere erişmek ve ilerlemeni kaydetmek için
+                            <a asp-controller="Catalog" asp-action="Detail" asp-route-id="@Model.Course.Id">kursa kayıt ol</a>.
+                        </div>
+                    }
+
+                    <h6 class="mb-2">Dersler</h6>
+                    <div class="list-group lesson-list">
+                        @foreach (var item in Model.Lessons)
+                        {
+                            var done = Model.CompletedLessonIds.Contains(item.Id);
+                            var locked = !isEnrolled && !item.IsPreview;
+                            <a class="list-group-item list-group-item-action d-flex align-items-center @(item.Id == lesson.Id ? "current" : "") @(locked ? "disabled text-muted" : "")"
+                               asp-action="Watch" asp-route-courseId="@Model.Course.Id" asp-route-lessonId="@item.Id">
+                                @if (locked)
+                                {
+                                    <i class="fas fa-lock fa-fw me-2"></i>
+                                }
+                                else
+                                {
+                                    <i id="check-@item.Id" class="fa-fw me-2 lesson-check @(done ? "fas fa-check-circle done" : "far fa-circle")"></i>
+                                }
+                                <span class="flex-grow-1">@item.OrderNo. @item.Title</span>
+                                <small class="text-muted ms-2 text-nowrap">@item.DurationMinutes dk</small>
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // AJAX: Dersi tamamlandı olarak işaretle / işareti kaldır (sayfa yenilenmez)
+        $('#btnToggle').on('click', function () {
+            var btn = $(this);
+            var lessonId = btn.data('lesson-id');
+            btn.prop('disabled', true);
+
+            $.ajax({
+                url: '@Url.Action("ToggleLesson", "Learn")',
+                type: 'POST',
+                data: { lessonId: lessonId, __RequestVerificationToken: getToken() },
+                success: function (result) {
+                    btn.prop('disabled', false);
+                    if (!result.status) {
+                        showToast(result.message, 'danger');
+                        return;
+                    }
+
+                    // Buton görünümü
+                    if (result.completed) {
+                        btn.removeClass('btn-outline-success').addClass('btn-success');
+                        btn.find('i').attr('class', 'fas fa-check-circle me-1');
+                        btn.find('span').text('Tamamlandı');
+                        $('#check-' + lessonId).attr('class', 'fa-fw me-2 lesson-check fas fa-check-circle done');
+                    } else {
+                        btn.removeClass('btn-success').addClass('btn-outline-success');
+                        btn.find('i').attr('class', 'fas fa-circle me-1');
+                        btn.find('span').text('Tamamlandı olarak işaretle');
+                        $('#check-' + lessonId).attr('class', 'fa-fw me-2 lesson-check far fa-circle');
+                    }
+
+                    // İlerleme çubuğu
+                    $('#progressBar').css('width', result.progress + '%').attr('aria-valuenow', result.progress);
+                    $('#progressText').text('%' + result.progress);
+
+                    // Sertifika butonu
+                    $('#certificateArea').toggleClass('d-none', !result.courseCompleted);
+
+                    showToast(result.message, result.courseCompleted ? 'warning' : 'success');
+                },
+                error: function () {
+                    btn.prop('disabled', false);
+                    showToast('Bir hata oluştu, lütfen tekrar deneyiniz.', 'danger');
+                }
+            });
+        });
+    </script>
+}

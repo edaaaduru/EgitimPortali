@@ -1,0 +1,21 @@
+@model CategoryModel
+@{
+    ViewData["Title"] = "Kategori Sil";
+}
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card shadow border-left-danger mb-4">
+            <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-danger">Kategori Sil</h6></div>
+            <div class="card-body">
+                <p><i class="fas @Model.Icon text-primary mr-2"></i><strong>@Model.Name</strong> adlı kategori silinecektir. Onaylıyor musunuz?</p>
+                <p class="small text-muted">Not: Kategoriye ait kurs varsa silme işlemi yapılamaz.</p>
+                <form asp-action="Delete" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                    <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

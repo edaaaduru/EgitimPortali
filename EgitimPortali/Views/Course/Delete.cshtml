@@ -1,0 +1,30 @@
+@model CourseModel
+@{
+    ViewData["Title"] = "Kurs Sil";
+}
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="card shadow border-left-danger mb-4">
+            <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-danger">Kurs Sil</h6></div>
+            <div class="card-body">
+                <div class="d-flex mb-3">
+                    <img src="~/coursePhotos/@Model.ImageUrl" class="img-thumb mr-3" style="width:120px;height:68px;" alt="@Model.Title">
+                    <div>
+                        <div class="font-weight-bold">@Model.Title</div>
+                        <small class="text-muted">@Model.CategoryName · @Model.InstructorName</small>
+                    </div>
+                </div>
+                <div class="alert alert-warning small">
+                    Bu kursla birlikte <strong>@Model.LessonCount ders</strong>, <strong>@Model.StudentCount öğrenci kaydı</strong>
+                    ve <strong>tüm yorumlar</strong> kalıcı olarak silinecektir.
+                </div>
+                <form asp-action="Delete" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                    <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

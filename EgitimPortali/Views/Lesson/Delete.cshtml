@@ -1,0 +1,21 @@
+@model LessonModel
+@{
+    ViewData["Title"] = "Ders Sil";
+}
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card shadow border-left-danger mb-4">
+            <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-danger">Ders Sil</h6></div>
+            <div class="card-body">
+                <p><strong>@Model.CourseTitle</strong> kursundaki <strong>"@Model.Title"</strong> dersi silinecektir. Onaylıyor musunuz?</p>
+                <p class="small text-muted">Öğrencilerin bu ders için tamamlama kayıtları da silinir.</p>
+                <form asp-action="Delete" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                    <a asp-action="Index" asp-route-courseId="@Model.CourseId" class="btn btn-secondary">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

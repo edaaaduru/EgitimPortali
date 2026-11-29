@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] | EğitimPortalı</title>
+    <meta name="description" content="EğitimPortalı - Uzman eğitmenlerden ücretsiz ve sertifikalı online eğitimler." />
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/sbadmin/vendor/fontawesome-free/css/all.min.css" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="d-flex flex-column min-vh-100">
+    @{
+        var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+        var action = ViewContext.RouteData.Values["action"]?.ToString();
+        string Active(string c, string a = null) => controller == c && (a == null || action == a) ? "active" : "";
+    }
+
+    <div class="d-none">@Html.AntiForgeryToken()</div>
+
+    <header class="no-print">
+        <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+            <div class="container">
+                <a class="navbar-brand fw-bold text-primary" asp-controller="Home" asp-action="Index">
+                    <i class="fas fa-graduation-cap me-1"></i> EğitimPortalı
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                        aria-controls="mainNav" aria-expanded="false" aria-label="Menüyü aç/kapat">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item"><a class="nav-link @Active("Home", "Index")" asp-controller="Home" asp-action="Index">Ana Sayfa</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Catalog")" asp-controller="Catalog" asp-action="Index">Kurslar</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Home", "About")" asp-controller="Home" asp-action="About">Hakkımızda</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Home", "Contact")" asp-controller="Home" asp-action="Contact">İletişim</a></li>
+                    </ul>
+
+                    <form class="d-flex me-lg-3 my-2 my-lg-0" asp-controller="Catalog" asp-action="Index" method="get" role="search">
+                        <div class="input-group input-group-sm">
+                            <input class="form-control" type="search" name="q" placeholder="Kurs ara..." aria-label="Kurs ara">
+                            <button class="btn btn-outline-primary" type="submit" aria-label="Ara"><i class="fas fa-search"></i></button>
+                        </div>
+                    </form>
+
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <div class="dropdown">
+                            <a class="d-flex align-items-center text-decoration-none dropdown-toggle text-dark" href="#" id="userMenu"
+                               data-bs-toggle="dropdown" aria-expanded="false">
+                                <img src="~/userPhotos/@User.GetPhotoUrl()" class="rounded-circle me-2 avatar-sm" alt="Profil">
+                                <span class="small fw-medium">@User.Identity.Name</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="userMenu">
+                                <li><a class="dropdown-item" asp-controller="Learn" asp-action="MyCourses"><i class="fas fa-book-reader fa-fw me-2 text-muted"></i>Kurslarım</a></li>
+                                <li><a class="dropdown-item" asp-controller="Profile" asp-action="Index"><i class="fas fa-user fa-fw me-2 text-muted"></i>Profilim</a></li>
+                                @if (User.IsInRole("Admin") || User.IsInRole("Egitmen"))
+                                {
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="Index"><i class="fas fa-tachometer-alt fa-fw me-2 text-muted"></i>Yönetim Paneli</a></li>
+                                }
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" asp-controller="Home" asp-action="Logout"><i class="fas fa-sign-out-alt fa-fw me-2"></i>Çıkış Yap</a></li>
+                            </ul>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="d-flex gap-2">
+                            <a class="btn btn-sm btn-outline-primary" asp-controller="Home" asp-action="Login">Giriş Yap</a>
+                            <a class="btn btn-sm btn-primary" asp-controller="Home" asp-action="Register">Kayıt Ol</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="flex-grow-1">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer mt-5 no-print">
+        <div class="container py-5">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <h5 class="text-white"><i class="fas fa-graduation-cap me-1"></i> EğitimPortalı</h5>
+                    <p class="small mb-0">Uzman eğitmenlerden ücretsiz, sertifikalı ve her yerden erişilebilir online eğitimler.</p>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h6 class="text-white">Portal</h6>
+                    <ul class="list-unstyled small">
+                        <li><a asp-controller="Home" asp-action="Index">Ana Sayfa</a></li>
+                        <li><a asp-controller="Catalog" asp-action="Index">Tüm Kurslar</a></li>
+                        <li><a asp-controller="Home" asp-action="About">Hakkımızda</a></li>
+                        <li><a asp-controller="Home" asp-action="Contact">İletişim</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <h6 class="text-white">Hesabım</h6>
+                    <ul class="list-unstyled small">
+                        <li><a asp-controller="Learn" asp-action="MyCourses">Kurslarım</a></li>
+                        <li><a asp-controller="Profile" asp-action="Index">Profilim</a></li>
+                        <li><a asp-controller="Home" asp-action="Register">Ücretsiz Kayıt Ol</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3">
+                    <h6 class="text-white">İletişim</h6>
+                    <p class="small mb-1"><i class="fas fa-envelope me-2"></i>info@egitimportali.com</p>
+                    <p class="small mb-0"><i class="fas fa-map-marker-alt me-2"></i>Türkiye</p>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom text-center small py-3">
+            &copy; @DateTime.Now.Year EğitimPortalı. Tüm hakları saklıdır.
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+    @await Component.InvokeAsync("Notyf")
+</body>
+</html>

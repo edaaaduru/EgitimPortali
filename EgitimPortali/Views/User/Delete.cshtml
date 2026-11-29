@@ -1,0 +1,27 @@
+@model UserModel
+@{
+    ViewData["Title"] = "Kullanıcı Sil";
+}
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card shadow border-left-danger mb-4">
+            <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-danger">Kullanıcı Sil</h6></div>
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                    <img src="~/userPhotos/@Model.PhotoUrl" class="rounded-circle mr-3" style="width:56px;height:56px;object-fit:cover;" alt="@Model.FullName">
+                    <div>
+                        <div class="font-weight-bold">@Model.FullName</div>
+                        <small class="text-muted">@Model.UserName · @Model.RoleName</small>
+                    </div>
+                </div>
+                <p>Bu kullanıcı ve kullanıcıya ait kurs kayıtları, ders ilerlemeleri ve yorumlar silinecektir. Onaylıyor musunuz?</p>
+                <form asp-action="Delete" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                    <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

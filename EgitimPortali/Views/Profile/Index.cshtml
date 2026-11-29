@@ -1,0 +1,95 @@
+@model ProfileModel
+@{
+    ViewData["Title"] = "Profilim";
+}
+
+<div class="page-header">
+    <div class="container">
+        <h1>Profilim</h1>
+        <p>Hesap bilgilerini ve parolanı güncelle</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body p-4">
+                    <img src="~/userPhotos/@Model.PhotoUrl" class="rounded-circle avatar-lg mb-3" alt="Profil fotoğrafı">
+                    <h2 class="h5 mb-0">@Model.FullName</h2>
+                    <div class="small text-muted">@@@Model.UserName</div>
+                    <span class="badge bg-primary mt-2">@(Model.Role == "Admin" ? "Yönetici" : Model.Role == "Egitmen" ? "Eğitmen" : "Üye")</span>
+                    <hr>
+                    <a asp-controller="Learn" asp-action="MyCourses" class="btn btn-outline-primary btn-sm w-100 mb-2">Kurslarım</a>
+                    @if (Model.Role == "Admin" || Model.Role == "Egitmen")
+                    {
+                        <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-secondary btn-sm w-100">Yönetim Paneli</a>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h3 class="h5 mb-3">Profil Bilgileri</h3>
+                    <form asp-action="Index" method="post" enctype="multipart/form-data">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="FullName" class="form-label"></label>
+                                <input asp-for="FullName" class="form-control" />
+                                <span asp-validation-for="FullName" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Email" class="form-label"></label>
+                                <input asp-for="Email" class="form-control" />
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="Bio" class="form-label"></label>
+                                <textarea asp-for="Bio" class="form-control" rows="3" placeholder="Kendinden kısaca bahset..."></textarea>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="PhotoFile" class="form-label"></label>
+                                <input asp-for="PhotoFile" type="file" class="form-control" accept="image/*" />
+                                <span asp-validation-for="PhotoFile" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary">Kaydet</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h3 class="h5 mb-3">Parola Değiştir</h3>
+                    <form asp-action="ChangePassword" method="post">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label" for="CurrentPassword">Mevcut Parola</label>
+                                <input type="password" id="CurrentPassword" name="CurrentPassword" class="form-control" required />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="NewPassword">Yeni Parola</label>
+                                <input type="password" id="NewPassword" name="NewPassword" class="form-control" required minlength="6" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="NewPasswordConfirm">Yeni Parola Tekrar</label>
+                                <input type="password" id="NewPasswordConfirm" name="NewPasswordConfirm" class="form-control" required minlength="6" />
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-outline-primary">Parolayı Değiştir</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,42 @@
+@model List<ContactMessageModel>
+@{
+    ViewData["Title"] = "Mesajlar";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold text-primary">İletişim Mesajları</h6>
+        <span class="small text-muted">Okunmamış: <span class="badge badge-danger">@Model.Count(m => !m.IsRead)</span></span>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="thead-light">
+                    <tr><th></th><th>Gönderen</th><th>E-Posta</th><th>Konu</th><th>Tarih</th><th class="text-right">İşlemler</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr class="@(item.IsRead ? "" : "font-weight-bold")">
+                            <td><i class="fas @(item.IsRead ? "fa-envelope-open text-muted" : "fa-envelope text-primary")"></i></td>
+                            <td>@item.FullName</td>
+                            <td>@item.Email</td>
+                            <td>@item.Subject</td>
+                            <td class="small text-nowrap">@item.Created.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td class="text-right text-nowrap">
+                                <a asp-action="Detail" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm"><i class="fas fa-eye"></i> Oku</a>
+                                <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Mesaj silinsin mi?');">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm"><i class="fas fa-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr><td colspan="6" class="text-center text-muted py-4">Henüz mesaj yok.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

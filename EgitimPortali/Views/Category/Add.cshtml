@@ -1,0 +1,23 @@
+@model CategoryModel
+@{
+    ViewData["Title"] = "Yeni Kategori";
+}
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Yeni Kategori</h6></div>
+            <div class="card-body">
+                <form asp-action="Add" method="post">
+                    <partial name="_CategoryForm" model="Model" />
+                    <button type="submit" class="btn btn-primary">Ekle</button>
+                    <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

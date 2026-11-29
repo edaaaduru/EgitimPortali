@@ -1,0 +1,19 @@
+@model CourseModel
+@{
+    ViewData["Title"] = "Yeni Kurs";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Yeni Kurs</h6></div>
+    <div class="card-body">
+        <form asp-action="Add" method="post" enctype="multipart/form-data">
+            <partial name="_CourseForm" model="Model" />
+            <button type="submit" class="btn btn-primary">Kursu Ekle</button>
+            <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

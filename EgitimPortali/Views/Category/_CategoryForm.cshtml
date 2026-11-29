@@ -1,0 +1,31 @@
+@model CategoryModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<input type="hidden" asp-for="Id" />
+<div class="form-group">
+    <label asp-for="Name"></label>
+    <input asp-for="Name" class="form-control" />
+    <span asp-validation-for="Name" class="text-danger small"></span>
+</div>
+<div class="form-group">
+    <label asp-for="Description"></label>
+    <input asp-for="Description" class="form-control" />
+</div>
+<div class="form-group">
+    <label asp-for="Icon"></label>
+    <div class="input-group">
+        <div class="input-group-prepend"><span class="input-group-text"><i id="iconPreview" class="fas @Model.Icon"></i></span></div>
+        <input asp-for="Icon" class="form-control" placeholder="fa-code" />
+    </div>
+    <small class="form-text text-muted">Örnekler: fa-code, fa-chart-bar, fa-paint-brush, fa-shield-alt, fa-language, fa-lightbulb, fa-music, fa-camera</small>
+</div>
+<div class="form-group form-check">
+    <input asp-for="IsActive" class="form-check-input" />
+    <label asp-for="IsActive" class="form-check-label"></label>
+</div>
+
+<script>
+    document.getElementById('Icon').addEventListener('input', function () {
+        document.getElementById('iconPreview').className = 'fas ' + this.value;
+    });
+</script>

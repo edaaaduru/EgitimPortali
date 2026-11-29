@@ -1,0 +1,27 @@
+@model ContactMessageModel
+@{
+    ViewData["Title"] = "Mesaj Detayı";
+}
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">@Model.Subject</h6></div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-3">Gönderen</dt><dd class="col-sm-9">@Model.FullName</dd>
+                    <dt class="col-sm-3">E-Posta</dt><dd class="col-sm-9"><a href="mailto:@Model.Email">@Model.Email</a></dd>
+                    <dt class="col-sm-3">Tarih</dt><dd class="col-sm-9">@Model.Created.ToString("dd.MM.yyyy HH:mm")</dd>
+                </dl>
+                <hr>
+                <p style="white-space:pre-line;">@Model.Message</p>
+                <hr>
+                <a href="mailto:@Model.Email?subject=Re: @Model.Subject" class="btn btn-primary"><i class="fas fa-reply"></i> E-Posta ile Yanıtla</a>
+                <a asp-action="Index" class="btn btn-secondary">Geri</a>
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-inline" onsubmit="return confirm('Mesaj silinsin mi?');">
+                    <button type="submit" class="btn btn-outline-danger"><i class="fas fa-trash"></i> Sil</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

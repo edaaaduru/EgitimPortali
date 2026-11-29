@@ -1,0 +1,152 @@
+/* ===== EğitimPortalı - Genel Arayüz Stilleri ===== */
+:root {
+    --ep-primary: #4e73df;
+    --ep-primary-dark: #224abe;
+    --ep-dark: #1f2d3d;
+    --ep-muted: #6c757d;
+    --ep-bg: #f8f9fc;
+}
+
+html { font-size: 16px; }
+
+body {
+    font-family: 'Poppins', 'Segoe UI', Arial, sans-serif;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: #3a3b45;
+    background-color: var(--ep-bg);
+}
+
+h1, h2, h3, h4, h5, h6 { font-weight: 600; color: var(--ep-dark); }
+h1 { font-size: 2.25rem; }
+h2 { font-size: 1.75rem; }
+h3 { font-size: 1.4rem; }
+
+a { color: var(--ep-primary); }
+.text-primary { color: var(--ep-primary) !important; }
+.bg-primary { background-color: var(--ep-primary) !important; }
+.btn-primary { background-color: var(--ep-primary); border-color: var(--ep-primary); }
+.btn-primary:hover { background-color: var(--ep-primary-dark); border-color: var(--ep-primary-dark); }
+.btn-outline-primary { color: var(--ep-primary); border-color: var(--ep-primary); }
+.btn-outline-primary:hover { background-color: var(--ep-primary); border-color: var(--ep-primary); }
+.fw-medium { font-weight: 500; }
+
+/* Menü */
+.navbar .nav-link { font-weight: 500; }
+.navbar .nav-link.active { color: var(--ep-primary) !important; }
+.avatar-sm { width: 34px; height: 34px; object-fit: cover; }
+.avatar-md { width: 56px; height: 56px; object-fit: cover; }
+.avatar-lg { width: 120px; height: 120px; object-fit: cover; }
+
+/* Hero */
+.hero {
+    background: linear-gradient(135deg, var(--ep-primary) 0%, var(--ep-primary-dark) 100%);
+    color: #fff;
+    padding: 5rem 0 4rem;
+}
+.hero h1 { color: #fff; font-size: 2.6rem; font-weight: 700; }
+.hero p.lead { color: rgba(255,255,255,.9); }
+.hero .hero-icon { font-size: 11rem; opacity: .15; }
+
+.page-header {
+    background: linear-gradient(135deg, var(--ep-primary) 0%, var(--ep-primary-dark) 100%);
+    color: #fff;
+    padding: 2.5rem 0;
+    margin-bottom: 2rem;
+}
+.page-header h1 { color: #fff; font-size: 2rem; margin: 0; }
+.page-header p { color: rgba(255,255,255,.85); margin: .25rem 0 0; }
+
+/* İstatistik şeridi */
+.stat-box { background: #fff; border-radius: .75rem; padding: 1.25rem; text-align: center; box-shadow: 0 .15rem 1.75rem rgba(58,59,69,.08); }
+.stat-box .stat-number { font-size: 1.9rem; font-weight: 700; color: var(--ep-primary); }
+.stat-box .stat-label { color: var(--ep-muted); font-size: .9rem; }
+
+/* Bölüm başlıkları */
+.section { padding: 3.5rem 0 1rem; }
+.section-title { margin-bottom: 1.75rem; }
+.section-title h2 { margin-bottom: .25rem; }
+.section-title p { color: var(--ep-muted); margin: 0; }
+
+/* Kategori kartı */
+.category-card {
+    display: block; background: #fff; border-radius: .75rem; padding: 1.5rem 1rem;
+    text-align: center; text-decoration: none; color: var(--ep-dark);
+    box-shadow: 0 .15rem 1.75rem rgba(58,59,69,.08); transition: all .2s ease; height: 100%;
+}
+.category-card:hover { transform: translateY(-4px); color: var(--ep-primary); }
+.category-card i { font-size: 2rem; color: var(--ep-primary); margin-bottom: .75rem; }
+.category-card h6 { margin-bottom: .25rem; font-size: 1rem; }
+.category-card small { color: var(--ep-muted); }
+
+/* Kurs kartı */
+.course-card { border: 0; border-radius: .75rem; overflow: hidden; box-shadow: 0 .15rem 1.75rem rgba(58,59,69,.08); transition: all .2s ease; height: 100%; }
+.course-card:hover { transform: translateY(-4px); box-shadow: 0 .5rem 2rem rgba(58,59,69,.15); }
+.course-card .card-img-top { aspect-ratio: 16 / 9; object-fit: cover; }
+.course-card .card-title { font-size: 1.05rem; font-weight: 600; line-height: 1.4; }
+.course-card .card-title a { color: var(--ep-dark); text-decoration: none; }
+.course-card .card-title a:hover { color: var(--ep-primary); }
+.course-card .card-text { font-size: .9rem; color: var(--ep-muted); }
+.course-meta { font-size: .85rem; color: var(--ep-muted); }
+.badge-level { background-color: #eaecf4; color: var(--ep-dark); font-weight: 500; }
+
+/* Yıldızlar */
+.stars { color: #f6c23e; white-space: nowrap; }
+.rating-number { font-weight: 600; color: #b7791f; }
+
+/* Kurs detay */
+.course-hero { background: var(--ep-dark); color: #fff; padding: 3rem 0; }
+.course-hero h1 { color: #fff; font-size: 2rem; }
+.course-hero .lead { color: rgba(255,255,255,.85); font-size: 1.1rem; }
+.course-hero a { color: #9fb4f5; }
+.sticky-card { position: sticky; top: 90px; }
+.curriculum .list-group-item { font-size: .95rem; }
+.rating-bar { height: 8px; }
+
+/* Ders izleme */
+.lesson-list .list-group-item { font-size: .92rem; border-left: 3px solid transparent; }
+.lesson-list .list-group-item.current { border-left-color: var(--ep-primary); background-color: #eef2fd; font-weight: 500; }
+.lesson-list .lesson-check.done { color: #1cc88a; }
+.video-box { border-radius: .75rem; overflow: hidden; background: #000; }
+.lesson-content { font-size: 1rem; line-height: 1.8; }
+.lesson-placeholder {
+    aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; flex-direction: column;
+    background: linear-gradient(135deg, var(--ep-primary) 0%, var(--ep-primary-dark) 100%); color: #fff; border-radius: .75rem;
+}
+.lesson-placeholder i { font-size: 3.5rem; opacity: .7; }
+
+/* Kartlar ve formlar */
+.card { border-radius: .75rem; }
+.form-label { font-weight: 500; }
+.auth-card { max-width: 480px; margin: 3rem auto; }
+
+/* Duyurular */
+.announcement { border-left: 4px solid var(--ep-primary); }
+
+/* Footer */
+.site-footer { background-color: var(--ep-dark); color: rgba(255,255,255,.7); }
+.site-footer a { color: rgba(255,255,255,.7); text-decoration: none; }
+.site-footer a:hover { color: #fff; }
+.site-footer .footer-bottom { background-color: rgba(0,0,0,.2); }
+
+/* Sertifika */
+.certificate {
+    background: #fff; border: 12px solid var(--ep-primary); outline: 3px solid #f6c23e; outline-offset: -24px;
+    padding: 4rem 3rem; text-align: center; max-width: 900px; margin: 2rem auto;
+}
+.certificate h1 { font-size: 2.6rem; letter-spacing: .1em; color: var(--ep-primary); }
+.certificate .name { font-size: 2.2rem; font-weight: 700; color: var(--ep-dark); border-bottom: 2px solid #eaecf4; display: inline-block; padding: 0 2rem .5rem; }
+.certificate .course-name { font-size: 1.4rem; font-weight: 600; color: var(--ep-primary-dark); }
+
+@media print {
+    .no-print { display: none !important; }
+    body { background: #fff; }
+    .certificate { margin: 0 auto; }
+}
+
+@media (max-width: 767.98px) {
+    .hero { padding: 3rem 0 2.5rem; }
+    .hero h1 { font-size: 1.9rem; }
+    .sticky-card { position: static; }
+}
+.fw-semibold { font-weight: 600 !important; }

@@ -1,0 +1,198 @@
+@model DashboardModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var isAdmin = User.IsInRole("Admin");
+}
+
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Hoş geldiniz, @User.Identity.Name</h1>
+    <a asp-controller="Course" asp-action="Add" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm">
+        <i class="fas fa-plus fa-sm text-white-50"></i> Yeni Kurs Ekle
+    </a>
+</div>
+
+<!-- Özet kartları -->
+<div class="row">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2"><div class="card-body">
+            <div class="row no-gutters align-items-center">
+                <div class="col mr-2">
+                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">@(isAdmin ? "Toplam Kullanıcı" : "Öğrencilerim")</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.UserCount</div>
+                </div>
+                <div class="col-auto"><i class="fas fa-users fa-2x text-gray-300"></i></div>
+            </div>
+        </div></div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2"><div class="card-body">
+            <div class="row no-gutters align-items-center">
+                <div class="col mr-2">
+                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">@(isAdmin ? "Toplam Kurs" : "Kurslarım")</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.CourseCount</div>
+                </div>
+                <div class="col-auto"><i class="fas fa-book-open fa-2x text-gray-300"></i></div>
+            </div>
+        </div></div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-info shadow h-100 py-2"><div class="card-body">
+            <div class="row no-gutters align-items-center">
+                <div class="col mr-2">
+                    <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Kurs Kayıtları / Tamamlanan</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.EnrollmentCount / @Model.CompletedCount</div>
+                </div>
+                <div class="col-auto"><i class="fas fa-user-graduate fa-2x text-gray-300"></i></div>
+            </div>
+        </div></div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+        @if (isAdmin)
+        {
+            <a asp-controller="Review" asp-action="Index" class="text-decoration-none">
+                <div class="card border-left-warning shadow h-100 py-2"><div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Onay Bekleyen Yorum / Okunmamış Mesaj</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.PendingReviewCount / @Model.UnreadMessageCount</div>
+                        </div>
+                        <div class="col-auto"><i class="fas fa-bell fa-2x text-gray-300"></i></div>
+                    </div>
+                </div></div>
+            </a>
+        }
+        else
+        {
+            <div class="card border-left-warning shadow h-100 py-2"><div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Onay Bekleyen Yorum</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.PendingReviewCount</div>
+                    </div>
+                    <div class="col-auto"><i class="fas fa-comments fa-2x text-gray-300"></i></div>
+                </div>
+            </div></div>
+        }
+    </div>
+</div>
+
+<!-- Grafikler -->
+<div class="row">
+    <div class="col-xl-7 col-lg-7">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Son 6 Ayda Kurs Kayıtları</h6></div>
+            <div class="card-body"><div style="height:300px;"><canvas id="enrollmentChart"></canvas></div></div>
+        </div>
+    </div>
+    <div class="col-xl-5 col-lg-5">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Kategorilere Göre Kurs Sayısı</h6></div>
+            <div class="card-body"><div style="height:300px;"><canvas id="categoryChart"></canvas></div></div>
+        </div>
+    </div>
+</div>
+
+<!-- Tablolar -->
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow h-100">
+            <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Son Kayıtlar</h6></div>
+            <div class="card-body p-0">
+                <table class="table table-sm table-hover mb-0">
+                    <thead class="thead-light"><tr><th class="pl-3">Öğrenci</th><th>Kurs</th><th>Tarih</th><th>Durum</th></tr></thead>
+                    <tbody>
+                        @foreach (var e in Model.LastEnrollments)
+                        {
+                            <tr>
+                                <td class="pl-3">@e.UserFullName</td>
+                                <td>@e.CourseTitle</td>
+                                <td class="text-nowrap">@e.Date.ToString("dd.MM.yyyy")</td>
+                                <td>
+                                    @if (e.IsCompleted)
+                                    {
+                                        <span class="badge badge-success">Tamamladı</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-info">Devam ediyor</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.LastEnrollments.Any())
+                        {
+                            <tr><td colspan="4" class="text-center text-muted py-3">Henüz kayıt yok.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow h-100">
+            <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">En Popüler Kurslar</h6></div>
+            <div class="card-body">
+                @foreach (var c in Model.PopularCourses)
+                {
+                    var percent = Model.EnrollmentCount == 0 ? 0 : c.StudentCount * 100 / Model.EnrollmentCount;
+                    <h4 class="small font-weight-bold">
+                        @c.Title <span class="float-right">@c.StudentCount öğrenci</span>
+                    </h4>
+                    <div class="progress mb-3">
+                        <div class="progress-bar bg-primary" role="progressbar" style="width:@percent%"></div>
+                    </div>
+                }
+                @if (!Model.PopularCourses.Any())
+                {
+                    <p class="text-muted mb-0">Henüz kurs yok.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/sbadmin/vendor/chart.js/Chart.min.js"></script>
+    <script>
+        Chart.defaults.global.defaultFontFamily = 'Poppins, "Segoe UI", Arial, sans-serif';
+        Chart.defaults.global.defaultFontColor = '#858796';
+
+        new Chart(document.getElementById('enrollmentChart'), {
+            type: 'line',
+            data: {
+                labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthNames)),
+                datasets: [{
+                    label: 'Kayıt',
+                    data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthlyEnrollments)),
+                    lineTension: 0.3,
+                    backgroundColor: 'rgba(78, 115, 223, 0.08)',
+                    borderColor: 'rgba(78, 115, 223, 1)',
+                    pointBackgroundColor: 'rgba(78, 115, 223, 1)',
+                    pointRadius: 4
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                legend: { display: false },
+                scales: { yAxes: [{ ticks: { beginAtZero: true, precision: 0 } }] }
+            }
+        });
+
+        new Chart(document.getElementById('categoryChart'), {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CategoryNames)),
+                datasets: [{
+                    label: 'Kurs',
+                    data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CategoryCourseCounts)),
+                    backgroundColor: ['#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b', '#6f42c1', '#fd7e14', '#858796']
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                legend: { display: false },
+                scales: { yAxes: [{ ticks: { beginAtZero: true, precision: 0 } }] }
+            }
+        });
+    </script>
+}

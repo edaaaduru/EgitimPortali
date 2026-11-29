@@ -1,0 +1,147 @@
+@model HomeIndexModel
+@{
+    ViewData["Title"] = "Ana Sayfa";
+}
+
+<!-- Hero -->
+<section class="hero">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <h1 class="mb-3">Dilediğin yerden, dilediğin zaman öğren.</h1>
+                <p class="lead mb-4">Uzman eğitmenlerden ücretsiz online kurslar. Derslerini takip et, ilerlemeni gör, kursu tamamla ve sertifikanı al.</p>
+                <form asp-controller="Catalog" asp-action="Index" method="get" class="mb-3">
+                    <div class="input-group input-group-lg">
+                        <input type="search" name="q" class="form-control" placeholder="Ne öğrenmek istiyorsun?" aria-label="Kurs ara">
+                        <button class="btn btn-warning fw-semibold" type="submit"><i class="fas fa-search me-1"></i> Ara</button>
+                    </div>
+                </form>
+                @if (!User.Identity.IsAuthenticated)
+                {
+                    <a asp-controller="Home" asp-action="Register" class="btn btn-light btn-lg me-2">Ücretsiz Kayıt Ol</a>
+                }
+                <a asp-controller="Catalog" asp-action="Index" class="btn btn-outline-light btn-lg">Kursları İncele</a>
+            </div>
+            <div class="col-lg-5 text-center d-none d-lg-block">
+                <i class="fas fa-laptop-code hero-icon"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- İstatistikler -->
+<div class="container" style="margin-top:-2rem;">
+    <div class="row g-3">
+        <div class="col-6 col-md-3"><div class="stat-box"><div class="stat-number">@Model.CourseCount</div><div class="stat-label">Kurs</div></div></div>
+        <div class="col-6 col-md-3"><div class="stat-box"><div class="stat-number">@Model.LessonCount</div><div class="stat-label">Ders</div></div></div>
+        <div class="col-6 col-md-3"><div class="stat-box"><div class="stat-number">@Model.InstructorCount</div><div class="stat-label">Eğitmen</div></div></div>
+        <div class="col-6 col-md-3"><div class="stat-box"><div class="stat-number">@Model.StudentCount</div><div class="stat-label">Öğrenci</div></div></div>
+    </div>
+</div>
+
+<!-- Kategoriler -->
+<section class="section">
+    <div class="container">
+        <div class="section-title">
+            <h2>Kategoriler</h2>
+            <p>İlgi alanına göre kurslara göz at</p>
+        </div>
+        <div class="row g-3">
+            @foreach (var category in Model.Categories)
+            {
+                <div class="col-6 col-md-4 col-lg-2">
+                    <a class="category-card" asp-controller="Catalog" asp-action="Index" asp-route-categoryId="@category.Id">
+                        <i class="fas @category.Icon"></i>
+                        <h6>@category.Name</h6>
+                        <small>@category.CourseCount kurs</small>
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Öne çıkan kurslar -->
+<section class="section">
+    <div class="container">
+        <div class="section-title d-flex justify-content-between align-items-end">
+            <div>
+                <h2>Öne Çıkan Kurslar</h2>
+                <p>En çok tercih edilen eğitimlerimiz</p>
+            </div>
+            <a asp-controller="Catalog" asp-action="Index" class="btn btn-outline-primary btn-sm">Tümünü Gör <i class="fas fa-arrow-right ms-1"></i></a>
+        </div>
+        <div class="row g-4">
+            @foreach (var course in Model.FeaturedCourses)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <partial name="_CourseCard" model="course" />
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Nasıl çalışır + Duyurular -->
+<section class="section">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="section-title">
+                    <h2>Nasıl Çalışır?</h2>
+                    <p>Dört adımda sertifikana ulaş</p>
+                </div>
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="card h-100 border-0 shadow-sm"><div class="card-body">
+                            <i class="fas fa-user-plus fa-2x text-primary mb-2"></i>
+                            <h5>1. Ücretsiz Üye Ol</h5>
+                            <p class="small text-muted mb-0">Birkaç saniyede hesabını oluştur.</p>
+                        </div></div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="card h-100 border-0 shadow-sm"><div class="card-body">
+                            <i class="fas fa-search fa-2x text-primary mb-2"></i>
+                            <h5>2. Kursunu Seç</h5>
+                            <p class="small text-muted mb-0">Önizleme derslerini izle, sana uygun kursa kayıt ol.</p>
+                        </div></div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="card h-100 border-0 shadow-sm"><div class="card-body">
+                            <i class="fas fa-tasks fa-2x text-primary mb-2"></i>
+                            <h5>3. İlerlemeni Takip Et</h5>
+                            <p class="small text-muted mb-0">Tamamladığın dersleri işaretle, ilerleme çubuğunu izle.</p>
+                        </div></div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="card h-100 border-0 shadow-sm"><div class="card-body">
+                            <i class="fas fa-award fa-2x text-primary mb-2"></i>
+                            <h5>4. Sertifikanı Al</h5>
+                            <p class="small text-muted mb-0">Tüm dersleri bitir, tamamlama sertifikanı yazdır.</p>
+                        </div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="section-title">
+                    <h2>Duyurular</h2>
+                    <p>Portaldaki son gelişmeler</p>
+                </div>
+                @if (!Model.Announcements.Any())
+                {
+                    <p class="text-muted">Henüz duyuru yok.</p>
+                }
+                @foreach (var a in Model.Announcements)
+                {
+                    <div class="card announcement border-0 shadow-sm mb-3">
+                        <div class="card-body">
+                            <h5 class="mb-1">@a.Title</h5>
+                            <div class="small text-muted mb-2"><i class="far fa-calendar me-1"></i>@a.Created.ToString("dd.MM.yyyy")</div>
+                            <p class="mb-0 small">@a.Content</p>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,47 @@
+@model List<CategoryModel>
+@{
+    ViewData["Title"] = "Kategoriler";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold text-primary">Kategoriler</h6>
+        <a asp-action="Add" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Yeni Kategori</a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="thead-light">
+                    <tr><th>#</th><th>İkon</th><th>Kategori Adı</th><th>Açıklama</th><th>Kurs Sayısı</th><th>Durum</th><th class="text-right">İşlemler</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Id</td>
+                            <td><i class="fas @item.Icon fa-lg text-primary"></i></td>
+                            <td class="font-weight-bold">@item.Name</td>
+                            <td class="small">@item.Description</td>
+                            <td>@item.CourseCount</td>
+                            <td>
+                                @if (item.IsActive)
+                                {
+                                    <span class="badge badge-success">Aktif</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-danger">Pasif</span>
+                                }
+                            </td>
+                            <td class="text-right text-nowrap">
+                                <a asp-action="Update" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm"><i class="fas fa-edit"></i> Düzenle</a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger btn-sm"><i class="fas fa-trash"></i> Sil</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card-footer small text-muted">Toplam Kategori Sayısı: @Model.Count</div>
+</div>

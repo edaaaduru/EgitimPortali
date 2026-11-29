@@ -1,0 +1,34 @@
+@model CertificateModel
+@{
+    ViewData["Title"] = "Sertifika - " + Model.CourseTitle;
+    var culture = new System.Globalization.CultureInfo("tr-TR");
+}
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mt-4 no-print">
+        <a asp-action="MyCourses" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i> Kurslarım</a>
+        <button type="button" onclick="window.print()" class="btn btn-primary btn-sm"><i class="fas fa-print me-1"></i> Yazdır / PDF Kaydet</button>
+    </div>
+
+    <div class="certificate shadow">
+        <i class="fas fa-award fa-4x text-warning mb-3"></i>
+        <h1>BAŞARI SERTİFİKASI</h1>
+        <p class="text-muted mt-3 mb-2">Bu belge,</p>
+        <div class="name">@Model.FullName</div>
+        <p class="mt-4 mb-2">adlı katılımcının</p>
+        <div class="course-name">"@Model.CourseTitle"</div>
+        <p class="mt-2">eğitimini (@Model.TotalMinutes dakika) başarıyla tamamladığını gösterir.</p>
+
+        <div class="row mt-5 pt-3">
+            <div class="col-6">
+                <div class="fw-semibold">@Model.CompletedDate.ToString("dd MMMM yyyy", culture)</div>
+                <div class="small text-muted border-top pt-1 mx-4">Tamamlama Tarihi</div>
+            </div>
+            <div class="col-6">
+                <div class="fw-semibold">@Model.InstructorName</div>
+                <div class="small text-muted border-top pt-1 mx-4">Eğitmen</div>
+            </div>
+        </div>
+        <p class="small text-muted mt-4 mb-0">Sertifika No: @Model.CertificateNo · EğitimPortalı</p>
+    </div>
+</div>

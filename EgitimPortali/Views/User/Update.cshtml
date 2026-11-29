@@ -1,0 +1,62 @@
+@model UserModel
+@{
+    ViewData["Title"] = "Kullanıcı Düzenle";
+}
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Kullanıcı Düzenle</h6></div>
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-4">
+                    <img src="~/userPhotos/@Model.PhotoUrl" class="rounded-circle mr-3" style="width:64px;height:64px;object-fit:cover;" alt="@Model.FullName">
+                    <div>
+                        <div class="font-weight-bold">@Model.UserName</div>
+                        <small class="text-muted">Kayıt: @Model.Created.ToString("dd.MM.yyyy")</small>
+                    </div>
+                </div>
+                <form asp-action="Update" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="UserName" />
+                    <input type="hidden" asp-for="PhotoUrl" />
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label asp-for="FullName"></label>
+                            <input asp-for="FullName" class="form-control" />
+                            <span asp-validation-for="FullName" class="text-danger small"></span>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label asp-for="Email"></label>
+                            <input asp-for="Email" class="form-control" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Role"></label>
+                        <select asp-for="Role" class="form-control">
+                            <option value="Uye">Üye</option>
+                            <option value="Egitmen">Eğitmen</option>
+                            <option value="Admin">Yönetici</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Bio"></label>
+                        <textarea asp-for="Bio" class="form-control" rows="3"></textarea>
+                        <small class="form-text text-muted">Eğitmen profil sayfasında gösterilir.</small>
+                    </div>
+                    <div class="form-group form-check">
+                        <input asp-for="IsActive" class="form-check-input" />
+                        <label asp-for="IsActive" class="form-check-label"></label>
+                        <small class="form-text text-muted">Pasif kullanıcılar oturum açamaz.</small>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Kaydet</button>
+                    <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
