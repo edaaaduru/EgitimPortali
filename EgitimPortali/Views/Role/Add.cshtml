@@ -1,0 +1,42 @@
+@model RoleModel
+@{
+    ViewData["Title"] = "Yeni Rol";
+}
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Yeni Rol</h6></div>
+            <div class="card-body">
+                <form asp-action="Add" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <div class="form-group">
+                        <label asp-for="Name"></label>
+                        @if (Model.IsSystem)
+                        {
+                            <input asp-for="Name" class="form-control" readonly />
+                            <small class="form-text text-muted">Sistem rollerinin adı değiştirilemez; kodda [Authorize(Roles = "...")] ile kullanılıyor.</small>
+                        }
+                        else
+                        {
+                            <input asp-for="Name" class="form-control" placeholder="Ör: Moderator" />
+                            <small class="form-text text-muted">Boşluk ve Türkçe karakter kullanmayın.</small>
+                        }
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Description"></label>
+                        <input asp-for="Description" class="form-control" />
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Ekle</button>
+                    <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -53,7 +53,7 @@
                             <a class="d-flex align-items-center text-decoration-none dropdown-toggle text-dark" href="#" id="userMenu"
                                data-bs-toggle="dropdown" aria-expanded="false">
                                 <img src="~/userPhotos/@User.GetPhotoUrl()" class="rounded-circle me-2 avatar-sm" alt="Profil">
-                                <span class="small fw-medium">@User.Identity.Name</span>
+                                <span class="small fw-medium">@User.GetFullName()</span>
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="userMenu">
                                 <li><a class="dropdown-item" asp-controller="Learn" asp-action="MyCourses"><i class="fas fa-book-reader fa-fw me-2 text-muted"></i>Kurslarım</a></li>

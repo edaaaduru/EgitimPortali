@@ -29,17 +29,15 @@
                         </div>
                         <div class="form-group col-md-6">
                             <label asp-for="Role"></label>
-                            <select asp-for="Role" class="form-control">
-                                <option value="Uye">Üye</option>
-                                <option value="Egitmen">Eğitmen</option>
-                                <option value="Admin">Yönetici</option>
-                            </select>
+                            <select asp-for="Role" asp-items="ViewBag.Roles" class="form-control"></select>
+                            <small class="form-text text-muted">Ek roller daha sonra "Roller" butonundan atanabilir.</small>
                         </div>
                     </div>
                     <div class="form-row">
                         <div class="form-group col-md-6">
                             <label asp-for="Password"></label>
                             <input asp-for="Password" class="form-control" />
+                            <small class="form-text text-muted">En az 6 karakter; büyük harf, küçük harf ve rakam.</small>
                             <span asp-validation-for="Password" class="text-danger small"></span>
                         </div>
                         <div class="form-group col-md-6">

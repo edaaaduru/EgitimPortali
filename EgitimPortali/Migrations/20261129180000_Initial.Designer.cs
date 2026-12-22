@@ -6,7 +6,6 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using NETCore.Encrypt.Extensions;
 
 #nullable disable
 
@@ -20,8 +19,6 @@ namespace EgitimPortali.Migrations
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            var pw = ("123456" + "EGT.2026!Portal").MD5();
-
             modelBuilder
                 .HasAnnotation("ProductVersion", "9.0.0")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
@@ -53,11 +50,141 @@ namespace EgitimPortali.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Announcements");
+                    b.ToTable("Announcements", (string)null);
 
                     b.HasData(
                         new { Id = 1, Title = "Eğitim Portalımız Yayında!", Content = "Tüm eğitimlerimize ücretsiz kayıt olabilir, tamamladığınız kurslar için sertifika alabilirsiniz.", IsActive = true, Created = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), Updated = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified) },
                         new { Id = 2, Title = "Yeni Kurslar Eklendi", Content = "Siber Güvenlik ve Veri Bilimi kategorilerine yeni kurslar eklendi.", IsActive = true, Created = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), Updated = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified) });
+                });
+
+            modelBuilder.Entity("EgitimPortali.Models.AppRole", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("NormalizedName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedName")
+                        .IsUnique()
+                        .HasDatabaseName("RoleNameIndex")
+                        .HasFilter("[NormalizedName] IS NOT NULL");
+
+                    b.ToTable("AspNetRoles", (string)null);
+
+                    b.HasData(
+                        new { Id = 1, Name = "Admin", NormalizedName = "ADMIN", Description = "Site yöneticisi, tüm yetkilere sahip", ConcurrencyStamp = "b7ad2cc0-678a-615c-33b4-7c84782ad944" },
+                        new { Id = 2, Name = "Egitmen", NormalizedName = "EGITMEN", Description = "Kendi kurslarını ve derslerini yönetir", ConcurrencyStamp = "edaadeae-4214-8d22-86a2-597e5f5fbedb" },
+                        new { Id = 3, Name = "Uye", NormalizedName = "UYE", Description = "Kurslara kayıt olur, ders izler", ConcurrencyStamp = "bb04bd64-4242-795f-8e2a-f991b2cda163" });
+                });
+
+            modelBuilder.Entity("EgitimPortali.Models.AppUser", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AccessFailedCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Bio")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<bool>("EmailConfirmed")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("FullName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("LockoutEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTimeOffset?>("LockoutEnd")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("NormalizedEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("NormalizedUserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("PasswordHash")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("PhoneNumberConfirmed")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("PhotoUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SecurityStamp")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("TwoFactorEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("Updated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedEmail")
+                        .HasDatabaseName("EmailIndex");
+
+                    b.HasIndex("NormalizedUserName")
+                        .IsUnique()
+                        .HasDatabaseName("UserNameIndex")
+                        .HasFilter("[NormalizedUserName] IS NOT NULL");
+
+                    b.ToTable("AspNetUsers", (string)null);
+
+                    b.HasData(
+                        new { Id = 1, UserName = "admin", NormalizedUserName = "ADMIN", Email = "admin@egitimportali.com", NormalizedEmail = "ADMIN@EGITIMPORTALI.COM", EmailConfirmed = true, PasswordHash = "AQAAAAIAAYagAAAAEBWQVGTsDUlgLb8I51IK6808fTDvtugf5x7tz8ACd5BWec8HldorAuJDSRudXAPr6Q==", SecurityStamp = "E3F934D45E4FAA9311998574C8713C08", ConcurrencyStamp = "89667c6b-814e-5618-63e4-ccd27e15669f", LockoutEnabled = true, AccessFailedCount = 0, PhoneNumberConfirmed = false, TwoFactorEnabled = false, FullName = "Site Yöneticisi", PhotoUrl = "no-img.png", Bio = "", IsActive = true, Created = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), Updated = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified) },
+                        new { Id = 2, UserName = "ahmet", NormalizedUserName = "AHMET", Email = "ahmet@egitimportali.com", NormalizedEmail = "AHMET@EGITIMPORTALI.COM", EmailConfirmed = true, PasswordHash = "AQAAAAIAAYagAAAAEEWAyzy3uhzO/mRzAUDoPjAZFqDxY+U9uEbnBa8xvSR4ruKpUHYLA+Yszdl2U0vw6g==", SecurityStamp = "AA74E9679276CC73589363E42F5A7F60", ConcurrencyStamp = "8ec06e7b-19b1-b682-a230-8461ededc0eb", LockoutEnabled = true, AccessFailedCount = 0, PhoneNumberConfirmed = false, TwoFactorEnabled = false, FullName = "Ahmet Yılmaz", PhotoUrl = "no-img.png", Bio = "10 yıllık yazılım geliştirici. C#, .NET ve siber güvenlik alanlarında eğitimler veriyor.", IsActive = true, Created = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), Updated = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified) },
+                        new { Id = 3, UserName = "elif", NormalizedUserName = "ELIF", Email = "elif@egitimportali.com", NormalizedEmail = "ELIF@EGITIMPORTALI.COM", EmailConfirmed = true, PasswordHash = "AQAAAAIAAYagAAAAED0IG3Ozoz3WwIiKFa1M5/vPwXlrsEbYyd1pfaSWRJHDpaI8xPQWSFXwmBNXAvhLeg==", SecurityStamp = "14BC59FA7ED0F0160316AEA566F0BB07", ConcurrencyStamp = "d5c0560d-bd3a-b32a-a8bc-fa67b52991d1", LockoutEnabled = true, AccessFailedCount = 0, PhoneNumberConfirmed = false, TwoFactorEnabled = false, FullName = "Elif Demir", PhotoUrl = "no-img.png", Bio = "Veri analisti ve tasarımcı. Python, UI/UX ve kişisel gelişim konularında eğitmen.", IsActive = true, Created = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), Updated = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified) },
+                        new { Id = 4, UserName = "mehmet", NormalizedUserName = "MEHMET", Email = "mehmet@egitimportali.com", NormalizedEmail = "MEHMET@EGITIMPORTALI.COM", EmailConfirmed = true, PasswordHash = "AQAAAAIAAYagAAAAEJCPu9hUmbVgsMeDDW1nfW3iue604fG19msJ+YNFIF1zGuervS19ZTObK9OFu7d7Cw==", SecurityStamp = "C930FAC6E7AE7577EDD87F60C6E7C629", ConcurrencyStamp = "0912f474-977d-7359-9f11-543bcb4ea87b", LockoutEnabled = true, AccessFailedCount = 0, PhoneNumberConfirmed = false, TwoFactorEnabled = false, FullName = "Mehmet Kaya", PhotoUrl = "no-img.png", Bio = "", IsActive = true, Created = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), Updated = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified) });
                 });
 
             modelBuilder.Entity("EgitimPortali.Models.Category", b =>
@@ -88,7 +215,7 @@ namespace EgitimPortali.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Categories");
+                    b.ToTable("Categories", (string)null);
 
                     b.HasData(
                         new { Id = 1, Name = "Yazılım Geliştirme", Description = "Programlama dilleri ve web geliştirme", Icon = "fa-code", IsActive = true, Created = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), Updated = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified) },
@@ -133,7 +260,7 @@ namespace EgitimPortali.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("ContactMessages");
+                    b.ToTable("ContactMessages", (string)null);
                 });
 
             modelBuilder.Entity("EgitimPortali.Models.Course", b =>
@@ -187,7 +314,7 @@ namespace EgitimPortali.Migrations
 
                     b.HasIndex("InstructorId");
 
-                    b.ToTable("Courses");
+                    b.ToTable("Courses", (string)null);
 
                     b.HasData(
                         new { Id = 1, Title = "Sıfırdan C# Programlama", ShortDescription = "Değişkenlerden nesne yönelimli programlamaya kadar C# dilini adım adım öğrenin.", Description = "Bu kursta C# programlama dilinin temellerini sıfırdan öğreneceksiniz. Değişkenler, veri tipleri, koşullar, döngüler, metotlar ve nesne yönelimli programlama konularını örneklerle işliyoruz. Kurs sonunda kendi konsol uygulamalarınızı yazabilecek seviyeye geleceksiniz.", ImageUrl = "course-1.svg", Level = "Başlangıç", Price = 0m, IsFeatured = true, CategoryId = 1, InstructorId = 2, IsActive = true, Created = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), Updated = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified) },
@@ -235,7 +362,7 @@ namespace EgitimPortali.Migrations
                     b.HasIndex("UserId", "CourseId")
                         .IsUnique();
 
-                    b.ToTable("Enrollments");
+                    b.ToTable("Enrollments", (string)null);
 
                     b.HasData(
                         new { Id = 1, UserId = 4, CourseId = 1, IsCompleted = false, IsActive = true, Created = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), Updated = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified) },
@@ -284,7 +411,7 @@ namespace EgitimPortali.Migrations
 
                     b.HasIndex("CourseId");
 
-                    b.ToTable("Lessons");
+                    b.ToTable("Lessons", (string)null);
 
                     b.HasData(
                         new { Id = 1, CourseId = 1, OrderNo = 1, Title = "C# ve .NET'e Giriş", Content = "Bu derste C# dilinin ne olduğunu, .NET platformunu ve Visual Studio kurulumunu inceliyoruz.", VideoUrl = "", DurationMinutes = 12, IsPreview = true, IsActive = true, Created = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), Updated = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified) },
@@ -344,7 +471,7 @@ namespace EgitimPortali.Migrations
                     b.HasIndex("UserId", "LessonId")
                         .IsUnique();
 
-                    b.ToTable("LessonProgresses");
+                    b.ToTable("LessonProgresses", (string)null);
 
                     b.HasData(
                         new { Id = 1, UserId = 4, LessonId = 1, IsActive = true, Created = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), Updated = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified) },
@@ -387,7 +514,7 @@ namespace EgitimPortali.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Reviews");
+                    b.ToTable("Reviews", (string)null);
 
                     b.HasData(
                         new { Id = 1, UserId = 4, CourseId = 1, Rating = 5, Comment = "Anlatım çok açık ve anlaşılır, yeni başlayanlar için harika bir kurs.", IsActive = true, Created = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), Updated = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified) },
@@ -395,7 +522,7 @@ namespace EgitimPortali.Migrations
                         new { Id = 3, UserId = 3, CourseId = 1, Rating = 4, Comment = "Konular güzel sıralanmış, tavsiye ederim.", IsActive = false, Created = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), Updated = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified) });
                 });
 
-            modelBuilder.Entity("EgitimPortali.Models.User", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -403,55 +530,113 @@ namespace EgitimPortali.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Bio")
+                    b.Property<string>("ClaimType")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("Created")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Email")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<string>("FullName")
+                    b.Property<string>("ClaimValue")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("Password")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PhotoUrl")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Role")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("Updated")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("UserName")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                    b.Property<int>("RoleId")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Email")
-                        .IsUnique()
-                        .HasFilter("[Email] IS NOT NULL");
+                    b.HasIndex("RoleId");
 
-                    b.HasIndex("UserName")
-                        .IsUnique()
-                        .HasFilter("[UserName] IS NOT NULL");
+                    b.ToTable("AspNetRoleClaims", (string)null);
+                });
 
-                    b.ToTable("Users");
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ClaimType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ClaimValue")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("AspNetUserClaims", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<int>", b =>
+                {
+                    b.Property<string>("LoginProvider")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("ProviderDisplayName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ProviderKey")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("LoginProvider", "ProviderKey");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("AspNetUserLogins", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<int>", b =>
+                {
+                    b.Property<int>("RoleId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("UserId", "RoleId");
+
+                    b.HasIndex("RoleId");
+
+                    b.ToTable("AspNetUserRoles", (string)null);
 
                     b.HasData(
-                        new { Id = 1, FullName = "Site Yöneticisi", UserName = "admin", Email = "admin@egitimportali.com", Password = pw, Role = "Admin", PhotoUrl = "no-img.png", Bio = "", IsActive = true, Created = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), Updated = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified) },
-                        new { Id = 2, FullName = "Ahmet Yılmaz", UserName = "ahmet", Email = "ahmet@egitimportali.com", Password = pw, Role = "Egitmen", PhotoUrl = "no-img.png", Bio = "10 yıllık yazılım geliştirici. C#, .NET ve siber güvenlik alanlarında eğitimler veriyor.", IsActive = true, Created = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), Updated = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified) },
-                        new { Id = 3, FullName = "Elif Demir", UserName = "elif", Email = "elif@egitimportali.com", Password = pw, Role = "Egitmen", PhotoUrl = "no-img.png", Bio = "Veri analisti ve tasarımcı. Python, UI/UX ve kişisel gelişim konularında eğitmen.", IsActive = true, Created = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), Updated = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified) },
-                        new { Id = 4, FullName = "Mehmet Kaya", UserName = "mehmet", Email = "mehmet@egitimportali.com", Password = pw, Role = "Uye", PhotoUrl = "no-img.png", Bio = "", IsActive = true, Created = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), Updated = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified) });
+                        new { UserId = 1, RoleId = 1 },
+                        new { UserId = 2, RoleId = 2 },
+                        new { UserId = 3, RoleId = 2 },
+                        new { UserId = 4, RoleId = 3 });
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<int>", b =>
+                {
+                    b.Property<string>("LoginProvider")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Value")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("UserId", "LoginProvider", "Name");
+
+                    b.ToTable("AspNetUserTokens", (string)null);
                 });
 
             modelBuilder.Entity("EgitimPortali.Models.Course", b =>
@@ -462,7 +647,7 @@ namespace EgitimPortali.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("EgitimPortali.Models.User", "Instructor")
+                    b.HasOne("EgitimPortali.Models.AppUser", "Instructor")
                         .WithMany("Courses")
                         .HasForeignKey("InstructorId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -480,7 +665,7 @@ namespace EgitimPortali.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("EgitimPortali.Models.User", "User")
+                    b.HasOne("EgitimPortali.Models.AppUser", "User")
                         .WithMany("Enrollments")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -509,7 +694,7 @@ namespace EgitimPortali.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("EgitimPortali.Models.User", "User")
+                    b.HasOne("EgitimPortali.Models.AppUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -527,7 +712,7 @@ namespace EgitimPortali.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("EgitimPortali.Models.User", "User")
+                    b.HasOne("EgitimPortali.Models.AppUser", "User")
                         .WithMany("Reviews")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -535,6 +720,64 @@ namespace EgitimPortali.Migrations
 
                     b.Navigation("Course");
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
+                {
+                    b.HasOne("EgitimPortali.Models.AppRole", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
+                {
+                    b.HasOne("EgitimPortali.Models.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<int>", b =>
+                {
+                    b.HasOne("EgitimPortali.Models.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<int>", b =>
+                {
+                    b.HasOne("EgitimPortali.Models.AppRole", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("EgitimPortali.Models.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<int>", b =>
+                {
+                    b.HasOne("EgitimPortali.Models.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("EgitimPortali.Models.AppUser", b =>
+                {
+                    b.Navigation("Courses");
+                    b.Navigation("Enrollments");
+                    b.Navigation("Reviews");
                 });
 
             modelBuilder.Entity("EgitimPortali.Models.Category", b =>
@@ -552,13 +795,6 @@ namespace EgitimPortali.Migrations
             modelBuilder.Entity("EgitimPortali.Models.Lesson", b =>
                 {
                     b.Navigation("Progresses");
-                });
-
-            modelBuilder.Entity("EgitimPortali.Models.User", b =>
-                {
-                    b.Navigation("Courses");
-                    b.Navigation("Enrollments");
-                    b.Navigation("Reviews");
                 });
 #pragma warning restore 612, 618
         }

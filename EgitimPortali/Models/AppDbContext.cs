@@ -1,14 +1,15 @@
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace EgitimPortali.Models
 {
-    public class AppDbContext : DbContext
+    // IdentityDbContext: AspNetUsers, AspNetRoles, AspNetUserRoles... tablolarını otomatik ekler
+    public class AppDbContext : IdentityDbContext<AppUser, AppRole, int>
     {
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
         {
         }
 
-        public DbSet<User> Users { get; set; }
         public DbSet<Category> Categories { get; set; }
         public DbSet<Course> Courses { get; set; }
         public DbSet<Lesson> Lessons { get; set; }
@@ -20,13 +21,8 @@ namespace EgitimPortali.Models
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            // Identity tabloları (base çağrısı mutlaka ilk satırda olmalı)
             base.OnModelCreating(modelBuilder);
-
-            // Kullanıcı adı ve e-posta benzersiz olmalı
-            modelBuilder.Entity<User>().Property(u => u.UserName).HasMaxLength(50);
-            modelBuilder.Entity<User>().Property(u => u.Email).HasMaxLength(100);
-            modelBuilder.Entity<User>().HasIndex(u => u.UserName).IsUnique();
-            modelBuilder.Entity<User>().HasIndex(u => u.Email).IsUnique();
 
             modelBuilder.Entity<Course>().Property(c => c.Price).HasPrecision(18, 2);
 
@@ -72,6 +68,7 @@ namespace EgitimPortali.Models
                 .HasIndex(p => new { p.UserId, p.LessonId }).IsUnique();
 
             modelBuilder.Seed();
+            modelBuilder.SeedSampleStudents();
         }
     }
 }

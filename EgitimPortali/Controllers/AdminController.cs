@@ -60,6 +60,7 @@ namespace EgitimPortali.Controllers
 
             // Grafik 1: Kategorilere göre kurs sayısı
             var categories = await _categoryRepository.GetAllAsync();
+            model.CategoryCount = categories.Count(c => c.IsActive);
             foreach (var category in categories)
             {
                 model.CategoryNames.Add(category.Name);

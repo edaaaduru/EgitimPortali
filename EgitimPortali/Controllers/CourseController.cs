@@ -5,8 +5,11 @@ using EgitimPortali.Models;
 using EgitimPortali.Repositories;
 using EgitimPortali.ViewModels;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.SignalR;
+using EgitimPortali.Hubs;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 
@@ -17,8 +20,10 @@ namespace EgitimPortali.Controllers
     public class CourseController : Controller
     {
         private readonly CourseRepository _courseRepository;
+        private readonly LessonProgressRepository _progressRepository;
         private readonly CategoryRepository _categoryRepository;
-        private readonly UserRepository _userRepository;
+        private readonly UserManager<AppUser> _userManager;
+        private readonly IHubContext<AdminHub> _adminHub;
         private readonly IMapper _mapper;
         private readonly INotyfService _notyf;
         private readonly IFileProvider _fileProvider;
@@ -26,11 +31,14 @@ namespace EgitimPortali.Controllers
         public static readonly string[] Levels = { "Başlangıç", "Orta", "İleri" };
 
         public CourseController(CourseRepository courseRepository, CategoryRepository categoryRepository,
-            UserRepository userRepository, IMapper mapper, INotyfService notyf, IFileProvider fileProvider)
+            UserManager<AppUser> userManager, IMapper mapper, INotyfService notyf, IFileProvider fileProvider,
+            IHubContext<AdminHub> adminHub, LessonProgressRepository progressRepository)
         {
             _courseRepository = courseRepository;
+            _progressRepository = progressRepository;
             _categoryRepository = categoryRepository;
-            _userRepository = userRepository;
+            _userManager = userManager;
+            _adminHub = adminHub;
             _mapper = mapper;
             _notyf = notyf;
             _fileProvider = fileProvider;
@@ -46,7 +54,10 @@ namespace EgitimPortali.Controllers
             var categories = await _categoryRepository.Where(c => c.IsActive).OrderBy(c => c.Name).ToListAsync();
             ViewBag.Categories = categories.Select(c => new SelectListItem { Text = c.Name, Value = c.Id.ToString() }).ToList();
 
-            var instructors = await _userRepository.Where(u => u.Role == "Egitmen" || u.Role == "Admin").OrderBy(u => u.FullName).ToListAsync();
+            // Identity: Eğitmen ve Admin rolündeki kullanıcılar
+            var instructors = (await _userManager.GetUsersInRoleAsync("Egitmen"))
+                .Concat(await _userManager.GetUsersInRoleAsync("Admin"))
+                .DistinctBy(u => u.Id).OrderBy(u => u.FullName).ToList();
             ViewBag.Instructors = instructors.Select(u => new SelectListItem { Text = u.FullName, Value = u.Id.ToString() }).ToList();
 
             ViewBag.Levels = Levels.Select(l => new SelectListItem { Text = l, Value = l }).ToList();
@@ -62,6 +73,44 @@ namespace EgitimPortali.Controllers
             }
             var courses = await query.OrderByDescending(c => c.Created).ToListAsync();
             return View(_mapper.Map<List<CourseModel>>(courses));
+        }
+
+        // Kursu alan öğrenciler: ilerleme durumu ve yorumlarıyla birlikte
+        public async Task<IActionResult> Students(int id)
+        {
+            var course = await _courseRepository.GetDetailAsync(id);
+            if (course == null) return NotFound();
+            if (!CanManage(course)) return RedirectToAction("AccessDenied", "Home");
+
+            var lessonCount = course.Lessons.Count(l => l.IsActive);
+            var completedCounts = await _progressRepository.GetCompletedCountsByUserAsync(id);
+
+            var students = course.Enrollments
+                .Where(e => e.User != null)
+                .OrderByDescending(e => e.Created)
+                .Select(e =>
+                {
+                    var review = course.Reviews.FirstOrDefault(r => r.UserId == e.UserId);
+                    return new CourseStudentModel
+                    {
+                        UserId = e.UserId,
+                        FullName = e.User.FullName,
+                        PhotoUrl = e.User.PhotoUrl,
+                        EnrolledDate = e.Created,
+                        IsCompleted = e.IsCompleted,
+                        ProgressPercent = e.IsCompleted ? 100
+                            : lessonCount == 0 ? 0
+                            : (int)Math.Round(completedCounts.GetValueOrDefault(e.UserId) * 100.0 / lessonCount),
+                        HasReviewed = review != null,
+                        Rating = review?.Rating,
+                        Comment = review?.Comment,
+                        ReviewApproved = review?.IsActive ?? false
+                    };
+                })
+                .ToList();
+
+            ViewBag.Course = _mapper.Map<CourseModel>(course);
+            return View(students);
         }
 
         public async Task<IActionResult> Add()
@@ -110,6 +159,11 @@ namespace EgitimPortali.Controllers
                 course.ImageUrl = await FileHelper.SaveAsync(model.PhotoFile, _fileProvider, "coursePhotos");
 
             await _courseRepository.AddAsync(course);
+
+            // SignalR: panele anlık bildirim
+            await _adminHub.NotifyAdminsAsync($"Yeni kurs eklendi: {course.Title}", "fa-book-open", "info");
+            await _adminHub.UpdateCountAsync("courseCount", await _courseRepository.CountAsync());
+
             _notyf.Success("Kurs Eklendi. Şimdi derslerini ekleyebilirsiniz.");
             return RedirectToAction("Index", "Lesson", new { courseId = course.Id });
         }
@@ -181,6 +235,7 @@ namespace EgitimPortali.Controllers
 
             // Dersler, kayıtlar ve yorumlar veritabanında Cascade ile birlikte silinir
             await _courseRepository.DeleteAsync(course.Id);
+            await _adminHub.UpdateCountAsync("courseCount", await _courseRepository.CountAsync());
             _notyf.Success("Kurs Silindi.");
             return RedirectToAction("Index");
         }

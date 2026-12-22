@@ -32,11 +32,29 @@ namespace EgitimPortali.ViewModels
         public UserModel Instructor { get; set; }
         public List<LessonModel> Lessons { get; set; } = new();
         public List<ReviewModel> Reviews { get; set; } = new();
+        public List<CourseStudentModel> Students { get; set; } = new();   // kursu alanlar
         public int[] RatingCounts { get; set; } = new int[6];   // index = yıldız sayısı
         public bool IsEnrolled { get; set; }
         public int ProgressPercent { get; set; }
         public bool HasReviewed { get; set; }
         public ReviewModel NewReview { get; set; } = new() { Rating = 5 };
+    }
+
+    // Kurs detayında "Bu Kursu Alanlar" listesindeki bir öğrenci
+    public class CourseStudentModel
+    {
+        public int UserId { get; set; }
+        public string FullName { get; set; }
+        public string PhotoUrl { get; set; }
+        public DateTime EnrolledDate { get; set; }
+        public bool IsCompleted { get; set; }
+        public int ProgressPercent { get; set; }
+        public bool HasReviewed { get; set; }
+
+        // Yönetim panelindeki "Kursu Alanlar" sayfası için öğrencinin yorumu
+        public int? Rating { get; set; }
+        public string Comment { get; set; }
+        public bool ReviewApproved { get; set; }
     }
 
     // Ders izleme sayfası
@@ -90,6 +108,7 @@ namespace EgitimPortali.ViewModels
         public int UnreadMessageCount { get; set; }
         public int PendingReviewCount { get; set; }
         public int CompletedCount { get; set; }
+        public int CategoryCount { get; set; }
         public List<string> CategoryNames { get; set; } = new();
         public List<int> CategoryCourseCounts { get; set; } = new();
         public List<string> MonthNames { get; set; } = new();

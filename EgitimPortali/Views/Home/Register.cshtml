@@ -22,6 +22,7 @@
                     <div class="col-md-6">
                         <label asp-for="UserName" class="form-label"></label>
                         <input asp-for="UserName" class="form-control" />
+                        <div class="form-text small">Türkçe karakter ve boşluk kullanmayın.</div>
                         <span asp-validation-for="UserName" class="text-danger small"></span>
                     </div>
                     <div class="col-md-6">
@@ -34,6 +35,7 @@
                     <div class="col-md-6">
                         <label asp-for="Password" class="form-label"></label>
                         <input asp-for="Password" class="form-control" />
+                        <div class="form-text small">En az 6 karakter; büyük harf, küçük harf ve rakam.</div>
                         <span asp-validation-for="Password" class="text-danger small"></span>
                     </div>
                     <div class="col-md-6">

@@ -14,7 +14,7 @@ namespace EgitimPortali.Models
         public Category Category { get; set; }
 
         public int InstructorId { get; set; }
-        public User Instructor { get; set; }
+        public AppUser Instructor { get; set; }
 
         public ICollection<Lesson> Lessons { get; set; }
         public ICollection<Enrollment> Enrollments { get; set; }

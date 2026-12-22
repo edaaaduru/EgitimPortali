@@ -1,9 +1,12 @@
 using System.Reflection;
 using AspNetCoreHero.ToastNotification;
 using AspNetCoreHero.ToastNotification.Extensions;
+using EgitimPortali.Helpers;
+using EgitimPortali.Hubs;
+using EgitimPortali.Localisation;
 using EgitimPortali.Models;
 using EgitimPortali.Repositories;
-using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.FileProviders;
@@ -43,17 +46,43 @@ builder.Services.AddNotyf(config =>
     config.Position = NotyfPosition.BottomRight;
 });
 
-// Cookie bazlı oturum açma
-builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-    .AddCookie(opt =>
-    {
-        opt.Cookie.Name = "EgitimPortaliAuth";
-        opt.ExpireTimeSpan = TimeSpan.FromDays(3);
-        opt.LoginPath = "/Home/Login";
-        opt.LogoutPath = "/Home/Logout";
-        opt.AccessDeniedPath = "/Home/AccessDenied";
-        opt.SlidingExpiration = false;
-    });
+// ASP.NET Identity üyelik sistemi
+builder.Services.AddIdentity<AppUser, AppRole>(options =>
+{
+    // Kullanıcı ayarları
+    options.User.RequireUniqueEmail = true;
+
+    // Parola kuralları
+    options.Password.RequiredLength = 6;
+    options.Password.RequireDigit = true;
+    options.Password.RequireLowercase = true;
+    options.Password.RequireUppercase = true;
+    options.Password.RequireNonAlphanumeric = false;
+
+    // 3 hatalı girişte hesap 3 dakika kilitlenir
+    options.Lockout.MaxFailedAccessAttempts = 3;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(3);
+    options.Lockout.AllowedForNewUsers = true;
+})
+.AddEntityFrameworkStores<AppDbContext>()          // Kullanıcı ve rolleri AppDbContext'te sakla
+.AddDefaultTokenProviders()                        // Parola sıfırlama anahtarları için
+.AddErrorDescriber<ErrorDescription>()             // Türkçe hata mesajları
+.AddClaimsPrincipalFactory<AppClaimsFactory>();    // Cookie'ye Ad Soyad ve Fotoğraf ekler
+
+// Identity'nin Cookie (oturum) ayarları
+builder.Services.ConfigureApplicationCookie(opt =>
+{
+    opt.Cookie.Name = "EgitimPortaliAuth";
+    opt.Cookie.HttpOnly = true;
+    opt.ExpireTimeSpan = TimeSpan.FromDays(3);
+    opt.SlidingExpiration = true;
+    opt.LoginPath = "/Home/Login";
+    opt.LogoutPath = "/Home/Logout";
+    opt.AccessDeniedPath = "/Home/AccessDenied";
+});
+
+// SignalR (yönetim paneli anlık bildirimleri)
+builder.Services.AddSignalR();
 
 // Dosya yükleme (profil ve kurs görselleri)
 builder.Services.AddSingleton<IFileProvider>(new PhysicalFileProvider(Directory.GetCurrentDirectory()));
@@ -85,5 +114,8 @@ app.UseNotyf();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
+
+// SignalR Hub adresi: yönetim paneli bu adrese bağlanır
+app.MapHub<AdminHub>("/admin-hub");
 
 app.Run();

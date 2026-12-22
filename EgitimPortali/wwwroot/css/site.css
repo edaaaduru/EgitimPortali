@@ -150,3 +150,6 @@ a { color: var(--ep-primary); }
     .sticky-card { position: static; }
 }
 .fw-semibold { font-weight: 600 !important; }
+
+/* Kurs detayı: bu kursu alanlar listesi */
+.student-list { max-height: 420px; overflow-y: auto; }

@@ -1,36 +1,10 @@
 using System.Security.Claims;
-using EgitimPortali.Models;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
 
 namespace EgitimPortali.Helpers
 {
+    // Oturumdaki kullanıcının bilgilerini Cookie'deki Claim'lerden okuyan yardımcı metotlar
     public static class AuthHelper
     {
-        // Kullanıcı bilgilerini Claim olarak Cookie'ye yazar (oturum açar)
-        public static async Task SignInAsync(HttpContext httpContext, User user, bool isPersistent)
-        {
-            var claims = new List<Claim>
-            {
-                new Claim(ClaimTypes.Name, user.FullName),
-                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new Claim(ClaimTypes.Role, user.Role),
-                new Claim("UserName", user.UserName),
-                new Claim("PhotoUrl", user.PhotoUrl ?? "no-img.png"),
-                new Claim("Email", user.Email)
-            };
-
-            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-            var principal = new ClaimsPrincipal(identity);
-            var properties = new AuthenticationProperties
-            {
-                AllowRefresh = true,
-                IsPersistent = isPersistent
-            };
-
-            await httpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal, properties);
-        }
-
         // Oturumdaki kullanıcının Id'si (oturum yoksa 0)
         public static int GetUserId(this ClaimsPrincipal user)
         {
@@ -38,9 +12,23 @@ namespace EgitimPortali.Helpers
             return int.TryParse(id, out var result) ? result : 0;
         }
 
+        public static string GetFullName(this ClaimsPrincipal user)
+        {
+            return user.FindFirst("FullName")?.Value ?? user.Identity?.Name;
+        }
+
         public static string GetPhotoUrl(this ClaimsPrincipal user)
         {
             return user.FindFirst("PhotoUrl")?.Value ?? "no-img.png";
         }
+
+        // Rol adlarının Türkçe karşılığı
+        public static string RoleText(string role) => role switch
+        {
+            "Admin" => "Yönetici",
+            "Egitmen" => "Eğitmen",
+            "Uye" => "Üye",
+            _ => role
+        };
     }
 }

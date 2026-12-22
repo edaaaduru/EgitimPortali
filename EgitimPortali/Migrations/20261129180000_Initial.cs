@@ -1,6 +1,5 @@
 using System;
 using Microsoft.EntityFrameworkCore.Migrations;
-using NETCore.Encrypt.Extensions;
 
 #nullable disable
 
@@ -12,28 +11,52 @@ namespace EgitimPortali.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            var pw = ("123456" + "EGT.2026!Portal").MD5();
-
             migrationBuilder.CreateTable(
-                name: "Users",
+                name: "AspNetRoles",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    FullName = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    UserName = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    Email = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    Password = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Role = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    PhotoUrl = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Bio = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    IsActive = table.Column<bool>(type: "bit", nullable: false),
-                    Created = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    Updated = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    ConcurrencyStamp = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Description = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Name = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    NormalizedName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Users", x => x.Id);
+                    table.PrimaryKey("PK_AspNetRoles", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "AspNetUsers",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    AccessFailedCount = table.Column<int>(type: "int", nullable: false),
+                    Bio = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ConcurrencyStamp = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Created = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Email = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    EmailConfirmed = table.Column<bool>(type: "bit", nullable: false),
+                    FullName = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    LockoutEnabled = table.Column<bool>(type: "bit", nullable: false),
+                    LockoutEnd = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
+                    NormalizedEmail = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    NormalizedUserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    PasswordHash = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    PhoneNumberConfirmed = table.Column<bool>(type: "bit", nullable: false),
+                    PhotoUrl = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    SecurityStamp = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    TwoFactorEnabled = table.Column<bool>(type: "bit", nullable: false),
+                    Updated = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AspNetUsers", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -92,6 +115,112 @@ namespace EgitimPortali.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "AspNetRoleClaims",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ClaimType = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ClaimValue = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    RoleId = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AspNetRoleClaims", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_AspNetRoleClaims_AspNetRoles_RoleId",
+                        column: x => x.RoleId,
+                        principalTable: "AspNetRoles",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "AspNetUserClaims",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ClaimType = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ClaimValue = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    UserId = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AspNetUserClaims", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_AspNetUserClaims_AspNetUsers_UserId",
+                        column: x => x.UserId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "AspNetUserLogins",
+                columns: table => new
+                {
+                    LoginProvider = table.Column<string>(type: "nvarchar(450)", maxLength: 450, nullable: false),
+                    ProviderKey = table.Column<string>(type: "nvarchar(450)", maxLength: 450, nullable: false),
+                    ProviderDisplayName = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    UserId = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AspNetUserLogins", x => new { x.LoginProvider, x.ProviderKey });
+                    table.ForeignKey(
+                        name: "FK_AspNetUserLogins_AspNetUsers_UserId",
+                        column: x => x.UserId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "AspNetUserRoles",
+                columns: table => new
+                {
+                    UserId = table.Column<int>(type: "int", nullable: false),
+                    RoleId = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AspNetUserRoles", x => new { x.UserId, x.RoleId });
+                    table.ForeignKey(
+                        name: "FK_AspNetUserRoles_AspNetRoles_RoleId",
+                        column: x => x.RoleId,
+                        principalTable: "AspNetRoles",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_AspNetUserRoles_AspNetUsers_UserId",
+                        column: x => x.UserId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "AspNetUserTokens",
+                columns: table => new
+                {
+                    UserId = table.Column<int>(type: "int", nullable: false),
+                    LoginProvider = table.Column<string>(type: "nvarchar(450)", maxLength: 450, nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(450)", maxLength: 450, nullable: false),
+                    Value = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AspNetUserTokens", x => new { x.UserId, x.LoginProvider, x.Name });
+                    table.ForeignKey(
+                        name: "FK_AspNetUserTokens_AspNetUsers_UserId",
+                        column: x => x.UserId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Courses",
                 columns: table => new
                 {
@@ -120,9 +249,9 @@ namespace EgitimPortali.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_Courses_Users_InstructorId",
+                        name: "FK_Courses_AspNetUsers_InstructorId",
                         column: x => x.InstructorId,
-                        principalTable: "Users",
+                        principalTable: "AspNetUsers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -179,9 +308,9 @@ namespace EgitimPortali.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Enrollments_Users_UserId",
+                        name: "FK_Enrollments_AspNetUsers_UserId",
                         column: x => x.UserId,
-                        principalTable: "Users",
+                        principalTable: "AspNetUsers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -208,9 +337,9 @@ namespace EgitimPortali.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_LessonProgresses_Users_UserId",
+                        name: "FK_LessonProgresses_AspNetUsers_UserId",
                         column: x => x.UserId,
-                        principalTable: "Users",
+                        principalTable: "AspNetUsers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -239,83 +368,32 @@ namespace EgitimPortali.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Reviews_Users_UserId",
+                        name: "FK_Reviews_AspNetUsers_UserId",
                         column: x => x.UserId,
-                        principalTable: "Users",
+                        principalTable: "AspNetUsers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
 
-            migrationBuilder.CreateIndex(
-                name: "IX_Users_Email",
-                table: "Users",
-                column: "Email",
-                unique: true,
-                filter: "[Email] IS NOT NULL");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Users_UserName",
-                table: "Users",
-                column: "UserName",
-                unique: true,
-                filter: "[UserName] IS NOT NULL");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Courses_CategoryId",
-                table: "Courses",
-                column: "CategoryId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Courses_InstructorId",
-                table: "Courses",
-                column: "InstructorId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Lessons_CourseId",
-                table: "Lessons",
-                column: "CourseId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Enrollments_CourseId",
-                table: "Enrollments",
-                column: "CourseId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Enrollments_UserId_CourseId",
-                table: "Enrollments",
-                columns: new[] { "UserId", "CourseId" },
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_LessonProgresses_LessonId",
-                table: "LessonProgresses",
-                column: "LessonId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_LessonProgresses_UserId_LessonId",
-                table: "LessonProgresses",
-                columns: new[] { "UserId", "LessonId" },
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Reviews_CourseId",
-                table: "Reviews",
-                column: "CourseId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Reviews_UserId",
-                table: "Reviews",
-                column: "UserId");
-
             migrationBuilder.InsertData(
-                table: "Users",
-                columns: new[] { "Id", "FullName", "UserName", "Email", "Password", "Role", "PhotoUrl", "Bio", "IsActive", "Created", "Updated" },
+                table: "AspNetRoles",
+                columns: new[] { "Id", "Name", "NormalizedName", "Description", "ConcurrencyStamp" },
                 values: new object[,]
                 {
-                    { 1, "Site Yöneticisi", "admin", "admin@egitimportali.com", pw, "Admin", "no-img.png", "", true, new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified) },
-                    { 2, "Ahmet Yılmaz", "ahmet", "ahmet@egitimportali.com", pw, "Egitmen", "no-img.png", "10 yıllık yazılım geliştirici. C#, .NET ve siber güvenlik alanlarında eğitimler veriyor.", true, new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified) },
-                    { 3, "Elif Demir", "elif", "elif@egitimportali.com", pw, "Egitmen", "no-img.png", "Veri analisti ve tasarımcı. Python, UI/UX ve kişisel gelişim konularında eğitmen.", true, new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified) },
-                    { 4, "Mehmet Kaya", "mehmet", "mehmet@egitimportali.com", pw, "Uye", "no-img.png", "", true, new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified) }
+                    { 1, "Admin", "ADMIN", "Site yöneticisi, tüm yetkilere sahip", "b7ad2cc0-678a-615c-33b4-7c84782ad944" },
+                    { 2, "Egitmen", "EGITMEN", "Kendi kurslarını ve derslerini yönetir", "edaadeae-4214-8d22-86a2-597e5f5fbedb" },
+                    { 3, "Uye", "UYE", "Kurslara kayıt olur, ders izler", "bb04bd64-4242-795f-8e2a-f991b2cda163" }
+                });
+
+            migrationBuilder.InsertData(
+                table: "AspNetUsers",
+                columns: new[] { "Id", "UserName", "NormalizedUserName", "Email", "NormalizedEmail", "EmailConfirmed", "PasswordHash", "SecurityStamp", "ConcurrencyStamp", "LockoutEnabled", "AccessFailedCount", "PhoneNumberConfirmed", "TwoFactorEnabled", "FullName", "PhotoUrl", "Bio", "IsActive", "Created", "Updated" },
+                values: new object[,]
+                {
+                    { 1, "admin", "ADMIN", "admin@egitimportali.com", "ADMIN@EGITIMPORTALI.COM", true, "AQAAAAIAAYagAAAAEBWQVGTsDUlgLb8I51IK6808fTDvtugf5x7tz8ACd5BWec8HldorAuJDSRudXAPr6Q==", "E3F934D45E4FAA9311998574C8713C08", "89667c6b-814e-5618-63e4-ccd27e15669f", true, 0, false, false, "Site Yöneticisi", "no-img.png", "", true, new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified) },
+                    { 2, "ahmet", "AHMET", "ahmet@egitimportali.com", "AHMET@EGITIMPORTALI.COM", true, "AQAAAAIAAYagAAAAEEWAyzy3uhzO/mRzAUDoPjAZFqDxY+U9uEbnBa8xvSR4ruKpUHYLA+Yszdl2U0vw6g==", "AA74E9679276CC73589363E42F5A7F60", "8ec06e7b-19b1-b682-a230-8461ededc0eb", true, 0, false, false, "Ahmet Yılmaz", "no-img.png", "10 yıllık yazılım geliştirici. C#, .NET ve siber güvenlik alanlarında eğitimler veriyor.", true, new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified) },
+                    { 3, "elif", "ELIF", "elif@egitimportali.com", "ELIF@EGITIMPORTALI.COM", true, "AQAAAAIAAYagAAAAED0IG3Ozoz3WwIiKFa1M5/vPwXlrsEbYyd1pfaSWRJHDpaI8xPQWSFXwmBNXAvhLeg==", "14BC59FA7ED0F0160316AEA566F0BB07", "d5c0560d-bd3a-b32a-a8bc-fa67b52991d1", true, 0, false, false, "Elif Demir", "no-img.png", "Veri analisti ve tasarımcı. Python, UI/UX ve kişisel gelişim konularında eğitmen.", true, new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified) },
+                    { 4, "mehmet", "MEHMET", "mehmet@egitimportali.com", "MEHMET@EGITIMPORTALI.COM", true, "AQAAAAIAAYagAAAAEJCPu9hUmbVgsMeDDW1nfW3iue604fG19msJ+YNFIF1zGuervS19ZTObK9OFu7d7Cw==", "C930FAC6E7AE7577EDD87F60C6E7C629", "0912f474-977d-7359-9f11-543bcb4ea87b", true, 0, false, false, "Mehmet Kaya", "no-img.png", "", true, new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified) }
                 });
 
             migrationBuilder.InsertData(
@@ -338,6 +416,17 @@ namespace EgitimPortali.Migrations
                 {
                     { 1, "Eğitim Portalımız Yayında!", "Tüm eğitimlerimize ücretsiz kayıt olabilir, tamamladığınız kurslar için sertifika alabilirsiniz.", true, new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified) },
                     { 2, "Yeni Kurslar Eklendi", "Siber Güvenlik ve Veri Bilimi kategorilerine yeni kurslar eklendi.", true, new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified) }
+                });
+
+            migrationBuilder.InsertData(
+                table: "AspNetUserRoles",
+                columns: new[] { "UserId", "RoleId" },
+                values: new object[,]
+                {
+                    { 1, 1 },
+                    { 2, 2 },
+                    { 3, 2 },
+                    { 4, 3 }
                 });
 
             migrationBuilder.InsertData(
@@ -414,6 +503,92 @@ namespace EgitimPortali.Migrations
                     { 2, 4, 3, 4, "Örnekler çok faydalı, biraz daha uzun olabilirdi.", true, new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified) },
                     { 3, 3, 1, 4, "Konular güzel sıralanmış, tavsiye ederim.", false, new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified) }
                 });
+
+            migrationBuilder.CreateIndex(
+                name: "RoleNameIndex",
+                table: "AspNetRoles",
+                column: "NormalizedName",
+                unique: true,
+                filter: "[NormalizedName] IS NOT NULL");
+
+            migrationBuilder.CreateIndex(
+                name: "EmailIndex",
+                table: "AspNetUsers",
+                column: "NormalizedEmail");
+
+            migrationBuilder.CreateIndex(
+                name: "UserNameIndex",
+                table: "AspNetUsers",
+                column: "NormalizedUserName",
+                unique: true,
+                filter: "[NormalizedUserName] IS NOT NULL");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AspNetRoleClaims_RoleId",
+                table: "AspNetRoleClaims",
+                column: "RoleId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AspNetUserClaims_UserId",
+                table: "AspNetUserClaims",
+                column: "UserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AspNetUserLogins_UserId",
+                table: "AspNetUserLogins",
+                column: "UserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AspNetUserRoles_RoleId",
+                table: "AspNetUserRoles",
+                column: "RoleId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Courses_CategoryId",
+                table: "Courses",
+                column: "CategoryId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Courses_InstructorId",
+                table: "Courses",
+                column: "InstructorId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Lessons_CourseId",
+                table: "Lessons",
+                column: "CourseId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Enrollments_CourseId",
+                table: "Enrollments",
+                column: "CourseId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Enrollments_UserId_CourseId",
+                table: "Enrollments",
+                columns: new[] { "UserId", "CourseId" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_LessonProgresses_LessonId",
+                table: "LessonProgresses",
+                column: "LessonId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_LessonProgresses_UserId_LessonId",
+                table: "LessonProgresses",
+                columns: new[] { "UserId", "LessonId" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Reviews_CourseId",
+                table: "Reviews",
+                column: "CourseId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Reviews_UserId",
+                table: "Reviews",
+                column: "UserId");
         }
 
         /// <inheritdoc />
@@ -430,13 +605,25 @@ namespace EgitimPortali.Migrations
             migrationBuilder.DropTable(
                 name: "Courses");
             migrationBuilder.DropTable(
+                name: "AspNetUserTokens");
+            migrationBuilder.DropTable(
+                name: "AspNetUserRoles");
+            migrationBuilder.DropTable(
+                name: "AspNetUserLogins");
+            migrationBuilder.DropTable(
+                name: "AspNetUserClaims");
+            migrationBuilder.DropTable(
+                name: "AspNetRoleClaims");
+            migrationBuilder.DropTable(
                 name: "ContactMessages");
             migrationBuilder.DropTable(
                 name: "Announcements");
             migrationBuilder.DropTable(
                 name: "Categories");
             migrationBuilder.DropTable(
-                name: "Users");
+                name: "AspNetUsers");
+            migrationBuilder.DropTable(
+                name: "AspNetRoles");
         }
     }
 }

@@ -18,6 +18,16 @@ namespace EgitimPortali.Repositories
                 .ToListAsync();
         }
 
+        // Bir kurstaki her öğrencinin tamamladığı ders sayısı (UserId -> sayı)
+        public async Task<Dictionary<int, int>> GetCompletedCountsByUserAsync(int courseId)
+        {
+            return await _dbSet
+                .Where(p => p.Lesson.CourseId == courseId && p.Lesson.IsActive)
+                .GroupBy(p => p.UserId)
+                .Select(g => new { UserId = g.Key, Count = g.Count() })
+                .ToDictionaryAsync(x => x.UserId, x => x.Count);
+        }
+
         // Kurs ilerleme yüzdesi (0 - 100)
         public async Task<int> CalculateProgressAsync(int userId, int courseId)
         {

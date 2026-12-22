@@ -5,7 +5,7 @@
 }
 
 <div class="d-sm-flex align-items-center justify-content-between mb-4">
-    <h1 class="h3 mb-0 text-gray-800">Hoş geldiniz, @User.Identity.Name</h1>
+    <h1 class="h3 mb-0 text-gray-800">Hoş geldiniz, @User.GetFullName()</h1>
     <a asp-controller="Course" asp-action="Add" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm">
         <i class="fas fa-plus fa-sm text-white-50"></i> Yeni Kurs Ekle
     </a>
@@ -18,7 +18,7 @@
             <div class="row no-gutters align-items-center">
                 <div class="col mr-2">
                     <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">@(isAdmin ? "Toplam Kullanıcı" : "Öğrencilerim")</div>
-                    <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.UserCount</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800" data-live="@(isAdmin ? "userCount" : "")">@Model.UserCount</div>
                 </div>
                 <div class="col-auto"><i class="fas fa-users fa-2x text-gray-300"></i></div>
             </div>
@@ -29,7 +29,11 @@
             <div class="row no-gutters align-items-center">
                 <div class="col mr-2">
                     <div class="text-xs font-weight-bold text-success text-uppercase mb-1">@(isAdmin ? "Toplam Kurs" : "Kurslarım")</div>
-                    <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.CourseCount</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800"><span data-live="@(isAdmin ? "courseCount" : "")">@Model.CourseCount</span></div>
+                    @if (isAdmin)
+                    {
+                        <div class="small text-gray-600"><span data-live="categoryCount">@Model.CategoryCount</span> aktif kategori</div>
+                    }
                 </div>
                 <div class="col-auto"><i class="fas fa-book-open fa-2x text-gray-300"></i></div>
             </div>
@@ -40,7 +44,7 @@
             <div class="row no-gutters align-items-center">
                 <div class="col mr-2">
                     <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Kurs Kayıtları / Tamamlanan</div>
-                    <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.EnrollmentCount / @Model.CompletedCount</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800"><span data-live="@(isAdmin ? "enrollmentCount" : "")">@Model.EnrollmentCount</span> / <span data-live="@(isAdmin ? "completedCount" : "")">@Model.CompletedCount</span></div>
                 </div>
                 <div class="col-auto"><i class="fas fa-user-graduate fa-2x text-gray-300"></i></div>
             </div>
@@ -54,7 +58,7 @@
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
                             <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Onay Bekleyen Yorum / Okunmamış Mesaj</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.PendingReviewCount / @Model.UnreadMessageCount</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800"><span data-live="pendingReviewCount">@Model.PendingReviewCount</span> / <span data-live="unreadMessageCount">@Model.UnreadMessageCount</span></div>
                         </div>
                         <div class="col-auto"><i class="fas fa-bell fa-2x text-gray-300"></i></div>
                     </div>
@@ -73,6 +77,23 @@
                 </div>
             </div></div>
         }
+    </div>
+</div>
+
+<!-- SignalR: Canlı Akış -->
+<div class="row">
+    <div class="col-12 mb-4">
+        <div class="card shadow border-left-success">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-success"><i class="fas fa-broadcast-tower mr-1"></i> Canlı Akış (SignalR)</h6>
+                <small class="text-muted">Sitede olanlar sayfa yenilenmeden burada görünür</small>
+            </div>
+            <ul class="list-group list-group-flush" id="liveFeed">
+                <li class="list-group-item text-muted small" id="liveFeedEmpty">
+                    Henüz yeni bir olay yok. Başka bir tarayıcıdan siteye üye olun, bir kursa kayıt olun ya da yorum yazın; bildirim anında burada belirecek.
+                </li>
+            </ul>
+        </div>
     </div>
 </div>
 

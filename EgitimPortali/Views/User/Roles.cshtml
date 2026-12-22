@@ -1,0 +1,46 @@
+@model UserRolesModel
+@{
+    ViewData["Title"] = "Rol Ata";
+}
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Kullanıcıya Rol Ata</h6></div>
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-4">
+                    <img src="~/userPhotos/@Model.PhotoUrl" class="rounded-circle mr-3" style="width:56px;height:56px;object-fit:cover;" alt="@Model.FullName">
+                    <div>
+                        <div class="font-weight-bold">@Model.FullName</div>
+                        <small class="text-muted">@Model.UserName</small>
+                    </div>
+                </div>
+
+                <form asp-action="Roles" method="post">
+                    <input type="hidden" asp-for="UserId" />
+                    <table class="table table-hover">
+                        <thead class="thead-light">
+                            <tr><th style="width:60px;">Seç</th><th>Rol</th><th>Açıklama</th></tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < Model.Roles.Count; i++)
+                            {
+                                <tr>
+                                    <td class="text-center">
+                                        <input type="checkbox" asp-for="Roles[i].IsAssigned" class="form-check-input position-static" />
+                                        <input type="hidden" asp-for="Roles[i].RoleName" />
+                                    </td>
+                                    <td class="font-weight-bold">@AuthHelper.RoleText(Model.Roles[i].RoleName) <small class="text-muted">(@Model.Roles[i].RoleName)</small></td>
+                                    <td class="small">@Model.Roles[i].Description</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    <p class="small text-muted">Bir kullanıcının birden fazla rolü olabilir. Rol değişikliği kullanıcının bir sonraki girişinde geçerli olur.</p>
+                    <button type="submit" class="btn btn-primary">Kaydet</button>
+                    <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

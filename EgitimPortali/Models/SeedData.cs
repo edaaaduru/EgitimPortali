@@ -1,26 +1,37 @@
 using Microsoft.EntityFrameworkCore;
-using NETCore.Encrypt.Extensions;
+using Microsoft.AspNetCore.Identity;
 
 namespace EgitimPortali.Models
 {
     // Migration sırasında veritabanına eklenecek başlangıç verileri
     public static class SeedData
     {
-        // appsettings.json içindeki "MD5Salt" değeri ile aynı olmalıdır
-        private const string Salt = "EGT.2026!Portal";
-
-        private static string Hash(string password) => (password + Salt).MD5();
-
         public static void Seed(this ModelBuilder modelBuilder)
         {
             var date = new DateTime(2026, 11, 1);
 
-            // Kullanıcılar (tüm parolalar: 123456)
-            modelBuilder.Entity<User>().HasData(
-                new User { Id = 1, FullName = "Site Yöneticisi", UserName = "admin", Email = "admin@egitimportali.com", Password = Hash("123456"), Role = "Admin", PhotoUrl = "no-img.png", Bio = "", IsActive = true, Created = date, Updated = date },
-                new User { Id = 2, FullName = "Ahmet Yılmaz", UserName = "ahmet", Email = "ahmet@egitimportali.com", Password = Hash("123456"), Role = "Egitmen", PhotoUrl = "no-img.png", Bio = "10 yıllık yazılım geliştirici. C#, .NET ve siber güvenlik alanlarında eğitimler veriyor.", IsActive = true, Created = date, Updated = date },
-                new User { Id = 3, FullName = "Elif Demir", UserName = "elif", Email = "elif@egitimportali.com", Password = Hash("123456"), Role = "Egitmen", PhotoUrl = "no-img.png", Bio = "Veri analisti ve tasarımcı. Python, UI/UX ve kişisel gelişim konularında eğitmen.", IsActive = true, Created = date, Updated = date },
-                new User { Id = 4, FullName = "Mehmet Kaya", UserName = "mehmet", Email = "mehmet@egitimportali.com", Password = Hash("123456"), Role = "Uye", PhotoUrl = "no-img.png", Bio = "", IsActive = true, Created = date, Updated = date }
+            // Roller (AspNetRoles)
+            modelBuilder.Entity<AppRole>().HasData(
+                new AppRole { Id = 1, Name = "Admin", NormalizedName = "ADMIN", Description = "Site yöneticisi, tüm yetkilere sahip", ConcurrencyStamp = "b7ad2cc0-678a-615c-33b4-7c84782ad944" },
+                new AppRole { Id = 2, Name = "Egitmen", NormalizedName = "EGITMEN", Description = "Kendi kurslarını ve derslerini yönetir", ConcurrencyStamp = "edaadeae-4214-8d22-86a2-597e5f5fbedb" },
+                new AppRole { Id = 3, Name = "Uye", NormalizedName = "UYE", Description = "Kurslara kayıt olur, ders izler", ConcurrencyStamp = "bb04bd64-4242-795f-8e2a-f991b2cda163" }
+            );
+
+            // Kullanıcılar (AspNetUsers) - tüm parolalar: Egitim123
+            // PasswordHash, Identity'nin PasswordHasher biçimindedir (PBKDF2)
+            modelBuilder.Entity<AppUser>().HasData(
+                new AppUser { Id = 1, UserName = "admin", NormalizedUserName = "ADMIN", Email = "admin@egitimportali.com", NormalizedEmail = "ADMIN@EGITIMPORTALI.COM", EmailConfirmed = true, PasswordHash = "AQAAAAIAAYagAAAAEBWQVGTsDUlgLb8I51IK6808fTDvtugf5x7tz8ACd5BWec8HldorAuJDSRudXAPr6Q==", SecurityStamp = "E3F934D45E4FAA9311998574C8713C08", ConcurrencyStamp = "89667c6b-814e-5618-63e4-ccd27e15669f", LockoutEnabled = true, AccessFailedCount = 0, PhoneNumberConfirmed = false, TwoFactorEnabled = false, FullName = "Site Yöneticisi", PhotoUrl = "no-img.png", Bio = "", IsActive = true, Created = date, Updated = date },
+                new AppUser { Id = 2, UserName = "ahmet", NormalizedUserName = "AHMET", Email = "ahmet@egitimportali.com", NormalizedEmail = "AHMET@EGITIMPORTALI.COM", EmailConfirmed = true, PasswordHash = "AQAAAAIAAYagAAAAEEWAyzy3uhzO/mRzAUDoPjAZFqDxY+U9uEbnBa8xvSR4ruKpUHYLA+Yszdl2U0vw6g==", SecurityStamp = "AA74E9679276CC73589363E42F5A7F60", ConcurrencyStamp = "8ec06e7b-19b1-b682-a230-8461ededc0eb", LockoutEnabled = true, AccessFailedCount = 0, PhoneNumberConfirmed = false, TwoFactorEnabled = false, FullName = "Ahmet Yılmaz", PhotoUrl = "no-img.png", Bio = "10 yıllık yazılım geliştirici. C#, .NET ve siber güvenlik alanlarında eğitimler veriyor.", IsActive = true, Created = date, Updated = date },
+                new AppUser { Id = 3, UserName = "elif", NormalizedUserName = "ELIF", Email = "elif@egitimportali.com", NormalizedEmail = "ELIF@EGITIMPORTALI.COM", EmailConfirmed = true, PasswordHash = "AQAAAAIAAYagAAAAED0IG3Ozoz3WwIiKFa1M5/vPwXlrsEbYyd1pfaSWRJHDpaI8xPQWSFXwmBNXAvhLeg==", SecurityStamp = "14BC59FA7ED0F0160316AEA566F0BB07", ConcurrencyStamp = "d5c0560d-bd3a-b32a-a8bc-fa67b52991d1", LockoutEnabled = true, AccessFailedCount = 0, PhoneNumberConfirmed = false, TwoFactorEnabled = false, FullName = "Elif Demir", PhotoUrl = "no-img.png", Bio = "Veri analisti ve tasarımcı. Python, UI/UX ve kişisel gelişim konularında eğitmen.", IsActive = true, Created = date, Updated = date },
+                new AppUser { Id = 4, UserName = "mehmet", NormalizedUserName = "MEHMET", Email = "mehmet@egitimportali.com", NormalizedEmail = "MEHMET@EGITIMPORTALI.COM", EmailConfirmed = true, PasswordHash = "AQAAAAIAAYagAAAAEJCPu9hUmbVgsMeDDW1nfW3iue604fG19msJ+YNFIF1zGuervS19ZTObK9OFu7d7Cw==", SecurityStamp = "C930FAC6E7AE7577EDD87F60C6E7C629", ConcurrencyStamp = "0912f474-977d-7359-9f11-543bcb4ea87b", LockoutEnabled = true, AccessFailedCount = 0, PhoneNumberConfirmed = false, TwoFactorEnabled = false, FullName = "Mehmet Kaya", PhotoUrl = "no-img.png", Bio = "", IsActive = true, Created = date, Updated = date }
+            );
+
+            // Kullanıcı - Rol eşleşmeleri (AspNetUserRoles)
+            modelBuilder.Entity<IdentityUserRole<int>>().HasData(
+                new IdentityUserRole<int> { UserId = 1, RoleId = 1 },
+                new IdentityUserRole<int> { UserId = 2, RoleId = 2 },
+                new IdentityUserRole<int> { UserId = 3, RoleId = 2 },
+                new IdentityUserRole<int> { UserId = 4, RoleId = 3 }
             );
 
             // Kategoriler

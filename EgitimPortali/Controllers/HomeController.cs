@@ -2,11 +2,13 @@ using System.Diagnostics;
 using AspNetCoreHero.ToastNotification.Abstractions;
 using AutoMapper;
 using EgitimPortali.Helpers;
+using EgitimPortali.Hubs;
 using EgitimPortali.Models;
 using EgitimPortali.Repositories;
 using EgitimPortali.ViewModels;
-using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 
@@ -24,13 +26,16 @@ namespace EgitimPortali.Controllers
         private readonly IMapper _mapper;
         private readonly INotyfService _notyf;
         private readonly IFileProvider _fileProvider;
-        private readonly IConfiguration _config;
+        private readonly UserManager<AppUser> _userManager;
+        private readonly SignInManager<AppUser> _signInManager;
+        private readonly IHubContext<AdminHub> _adminHub;
 
         public HomeController(UserRepository userRepository, CourseRepository courseRepository,
             CategoryRepository categoryRepository, LessonRepository lessonRepository,
             EnrollmentRepository enrollmentRepository, AnnouncementRepository announcementRepository,
             ContactMessageRepository messageRepository, IMapper mapper, INotyfService notyf,
-            IFileProvider fileProvider, IConfiguration config)
+            IFileProvider fileProvider, UserManager<AppUser> userManager,
+            SignInManager<AppUser> signInManager, IHubContext<AdminHub> adminHub)
         {
             _userRepository = userRepository;
             _courseRepository = courseRepository;
@@ -42,7 +47,9 @@ namespace EgitimPortali.Controllers
             _mapper = mapper;
             _notyf = notyf;
             _fileProvider = fileProvider;
-            _config = config;
+            _userManager = userManager;
+            _signInManager = signInManager;
+            _adminHub = adminHub;
         }
 
         public async Task<IActionResult> Index()
@@ -74,8 +81,8 @@ namespace EgitimPortali.Controllers
                 Categories = categoryModels,
                 Announcements = _mapper.Map<List<AnnouncementModel>>(announcements),
                 CourseCount = courses.Count,
-                StudentCount = await _userRepository.CountAsync(u => u.Role == "Uye"),
-                InstructorCount = await _userRepository.CountAsync(u => u.Role == "Egitmen"),
+                StudentCount = (await _userManager.GetUsersInRoleAsync("Uye")).Count,
+                InstructorCount = (await _userManager.GetUsersInRoleAsync("Egitmen")).Count,
                 LessonCount = await _lessonRepository.CountAsync(l => l.IsActive)
             };
             return View(model);
@@ -91,7 +98,7 @@ namespace EgitimPortali.Controllers
             var model = new ContactMessageModel();
             if (User.Identity.IsAuthenticated)
             {
-                model.FullName = User.Identity.Name;
+                model.FullName = User.GetFullName();
                 model.Email = User.FindFirst("Email")?.Value;
             }
             return View(model);
@@ -111,6 +118,10 @@ namespace EgitimPortali.Controllers
             message.Created = DateTime.Now;
             message.Updated = DateTime.Now;
             await _messageRepository.AddAsync(message);
+
+            // SignalR: yönetim paneline anlık bildirim
+            await _adminHub.NotifyAdminsAsync($"{message.FullName} yeni bir mesaj gönderdi: {message.Subject}", "fa-envelope", "primary");
+            await _adminHub.UpdateCountAsync("unreadMessageCount", await _messageRepository.CountAsync(m => !m.IsRead));
 
             _notyf.Success("Mesajınız iletildi. En kısa sürede dönüş yapılacaktır.");
             return RedirectToAction("Contact");
@@ -132,11 +143,8 @@ namespace EgitimPortali.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
-            var hashedPass = PasswordHelper.Hash(model.Password, _config);
-            var user = await _userRepository
-                .Where(u => u.UserName == model.UserName && u.Password == hashedPass)
-                .SingleOrDefaultAsync();
-
+            // Identity: kullanıcıyı kullanıcı adıyla bul
+            var user = await _userManager.FindByNameAsync(model.UserName);
             if (user == null)
             {
                 _notyf.Error("Kullanıcı Adı veya Parola Geçersizdir!");
@@ -148,13 +156,31 @@ namespace EgitimPortali.Controllers
                 return View(model);
             }
 
-            await AuthHelper.SignInAsync(HttpContext, user, model.KeepMe);
+            // Identity: parolayı kontrol et ve oturum aç (Cookie oluşturur)
+            // lockoutOnFailure: true -> 3 hatalı girişte hesap 3 dakika kilitlenir
+            var result = await _signInManager.PasswordSignInAsync(user, model.Password, model.KeepMe, lockoutOnFailure: true);
+
+            if (result.IsLockedOut)
+            {
+                var lockEnd = await _userManager.GetLockoutEndDateAsync(user) ?? DateTimeOffset.Now.AddMinutes(3);
+                var minutes = Math.Max(1, Math.Ceiling((lockEnd - DateTimeOffset.Now).TotalMinutes));
+                _notyf.Error($"Çok fazla hatalı giriş! Hesabınız {minutes} dakika kilitlendi.");
+                return View(model);
+            }
+            if (!result.Succeeded)
+            {
+                var failCount = await _userManager.GetAccessFailedCountAsync(user);
+                _notyf.Error($"Kullanıcı Adı veya Parola Geçersizdir! Hatalı giriş: {failCount}/3");
+                return View(model);
+            }
+
             _notyf.Success("Hoş geldiniz, " + user.FullName);
 
             if (!string.IsNullOrEmpty(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
                 return Redirect(model.ReturnUrl);
 
-            if (user.Role == "Admin" || user.Role == "Egitmen")
+            // Rolüne göre yönlendir
+            if (await _userManager.IsInRoleAsync(user, "Admin") || await _userManager.IsInRoleAsync(user, "Egitmen"))
                 return RedirectToAction("Index", "Admin");
 
             return RedirectToAction("MyCourses", "Learn");
@@ -176,24 +202,11 @@ namespace EgitimPortali.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
-            if (await _userRepository.AnyAsync(u => u.UserName == model.UserName))
-            {
-                _notyf.Error("Girilen Kullanıcı Adı Kayıtlıdır!");
-                return View(model);
-            }
-            if (await _userRepository.AnyAsync(u => u.Email == model.Email))
-            {
-                _notyf.Error("Girilen E-Posta Adresi Kayıtlıdır!");
-                return View(model);
-            }
-
-            var user = new User
+            var user = new AppUser
             {
                 FullName = model.FullName,
                 UserName = model.UserName,
                 Email = model.Email,
-                Password = PasswordHelper.Hash(model.Password, _config),
-                Role = "Uye",
                 PhotoUrl = "no-img.png",
                 Bio = "",
                 IsActive = true,
@@ -203,14 +216,33 @@ namespace EgitimPortali.Controllers
             if (model.PhotoFile != null)
                 user.PhotoUrl = await FileHelper.SaveAsync(model.PhotoFile, _fileProvider, "userPhotos");
 
-            await _userRepository.AddAsync(user);
+            // Identity: kullanıcıyı oluştur (parolayı kendisi şifreler, kullanıcı adı/e-posta tekrarını kontrol eder)
+            var result = await _userManager.CreateAsync(user, model.Password);
+            if (!result.Succeeded)
+            {
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError("", error.Description);
+                    _notyf.Error(error.Description);
+                }
+                return View(model);
+            }
+
+            // Yeni üyeye varsayılan "Uye" rolü verilir
+            await _userManager.AddToRoleAsync(user, "Uye");
+
+            // SignalR: yönetim paneline anlık bildirim
+            await _adminHub.NotifyAdminsAsync($"Yeni üye kaydı: {user.FullName} ({user.UserName})", "fa-user-plus", "success");
+            await _adminHub.UpdateCountAsync("userCount", await _userRepository.CountAsync());
+
             _notyf.Success("Üye Kaydı Yapılmıştır. Oturum Açınız.");
             return RedirectToAction("Login");
         }
 
         public async Task<IActionResult> Logout()
         {
-            await HttpContext.SignOutAsync();
+            // Identity: oturumu kapat (Cookie silinir)
+            await _signInManager.SignOutAsync();
             _notyf.Information("Oturum kapatıldı.");
             return RedirectToAction("Index");
         }

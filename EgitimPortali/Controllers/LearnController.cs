@@ -1,11 +1,13 @@
 using AspNetCoreHero.ToastNotification.Abstractions;
 using AutoMapper;
 using EgitimPortali.Helpers;
+using EgitimPortali.Hubs;
 using EgitimPortali.Models;
 using EgitimPortali.Repositories;
 using EgitimPortali.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 
 namespace EgitimPortali.Controllers
 {
@@ -21,10 +23,12 @@ namespace EgitimPortali.Controllers
         private readonly UserRepository _userRepository;
         private readonly IMapper _mapper;
         private readonly INotyfService _notyf;
+        private readonly IHubContext<AdminHub> _adminHub;
 
         public LearnController(CourseRepository courseRepository, LessonRepository lessonRepository,
             EnrollmentRepository enrollmentRepository, LessonProgressRepository progressRepository,
-            ReviewRepository reviewRepository, UserRepository userRepository, IMapper mapper, INotyfService notyf)
+            ReviewRepository reviewRepository, UserRepository userRepository, IMapper mapper, INotyfService notyf,
+            IHubContext<AdminHub> adminHub)
         {
             _courseRepository = courseRepository;
             _lessonRepository = lessonRepository;
@@ -34,6 +38,7 @@ namespace EgitimPortali.Controllers
             _userRepository = userRepository;
             _mapper = mapper;
             _notyf = notyf;
+            _adminHub = adminHub;
         }
 
         // Kurslarım
@@ -77,6 +82,12 @@ namespace EgitimPortali.Controllers
                 Created = DateTime.Now,
                 Updated = DateTime.Now
             });
+
+            // SignalR: yöneticilere ve kursun eğitmenine anlık bildirim
+            var text = $"{User.GetFullName()}, \"{course.Title}\" kursuna kayıt oldu.";
+            await _adminHub.NotifyAdminsAsync(text, "fa-user-graduate", "info");
+            await _adminHub.NotifyUserAsync(course.InstructorId, text, "fa-user-graduate", "info");
+            await _adminHub.UpdateCountAsync("enrollmentCount", await _enrollmentRepository.CountAsync());
 
             return Json(new
             {
@@ -177,6 +188,16 @@ namespace EgitimPortali.Controllers
                 enrollment.CompletedDate = courseCompleted ? DateTime.Now : null;
                 enrollment.Updated = DateTime.Now;
                 await _enrollmentRepository.UpdateAsync(enrollment);
+
+                if (courseCompleted)
+                {
+                    // SignalR: kurs tamamlandı bildirimi
+                    var course = await _courseRepository.GetByIdAsync(lesson.CourseId);
+                    var text = $"{User.GetFullName()}, \"{course.Title}\" kursunu tamamladı ve sertifika aldı.";
+                    await _adminHub.NotifyAdminsAsync(text, "fa-award", "warning");
+                    await _adminHub.NotifyUserAsync(course.InstructorId, text, "fa-award", "warning");
+                }
+                await _adminHub.UpdateCountAsync("completedCount", await _enrollmentRepository.CountAsync(e => e.IsCompleted));
             }
 
             return Json(new
@@ -225,6 +246,12 @@ namespace EgitimPortali.Controllers
                 Created = DateTime.Now,
                 Updated = DateTime.Now
             });
+
+            // SignalR: onay bekleyen yorum bildirimi
+            var reviewedCourse = await _courseRepository.GetByIdAsync(model.CourseId);
+            await _adminHub.NotifyAdminsAsync($"{User.GetFullName()}, \"{reviewedCourse.Title}\" kursuna {model.Rating} yıldızlı yorum yaptı. Onay bekliyor.", "fa-comment", "warning");
+            await _adminHub.UpdateCountAsync("pendingReviewCount", await _reviewRepository.CountAsync(r => !r.IsActive));
+
             _notyf.Success("Yorumunuz alındı. Yönetici onayından sonra yayınlanacaktır.");
             return RedirectToAction("Detail", "Catalog", new { id = model.CourseId });
         }

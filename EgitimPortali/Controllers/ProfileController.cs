@@ -1,67 +1,64 @@
 using AspNetCoreHero.ToastNotification.Abstractions;
 using AutoMapper;
 using EgitimPortali.Helpers;
-using EgitimPortali.Repositories;
+using EgitimPortali.Models;
 using EgitimPortali.ViewModels;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.FileProviders;
 
 namespace EgitimPortali.Controllers
 {
-    // Kullanıcının kendi profil ve parola işlemleri
+    // Kullanıcının kendi profil ve parola işlemleri (ASP.NET Identity ile)
     [Authorize]
     public class ProfileController : Controller
     {
-        private readonly UserRepository _userRepository;
+        private readonly UserManager<AppUser> _userManager;
+        private readonly SignInManager<AppUser> _signInManager;
         private readonly IMapper _mapper;
         private readonly INotyfService _notyf;
         private readonly IFileProvider _fileProvider;
-        private readonly IConfiguration _config;
 
-        public ProfileController(UserRepository userRepository, IMapper mapper, INotyfService notyf,
-            IFileProvider fileProvider, IConfiguration config)
+        public ProfileController(UserManager<AppUser> userManager, SignInManager<AppUser> signInManager,
+            IMapper mapper, INotyfService notyf, IFileProvider fileProvider)
         {
-            _userRepository = userRepository;
+            _userManager = userManager;
+            _signInManager = signInManager;
             _mapper = mapper;
             _notyf = notyf;
             _fileProvider = fileProvider;
-            _config = config;
+        }
+
+        // Profil sayfasında gösterilecek modeli hazırlar
+        private async Task<ProfileModel> BuildModelAsync(AppUser user)
+        {
+            var model = _mapper.Map<ProfileModel>(user);
+            var roles = await _userManager.GetRolesAsync(user);
+            model.Roles = string.Join(", ", roles.Select(AuthHelper.RoleText));
+            return model;
         }
 
         public async Task<IActionResult> Index()
         {
-            var user = await _userRepository.GetByIdAsync(User.GetUserId());
+            // Identity: oturumdaki kullanıcıyı getir
+            var user = await _userManager.GetUserAsync(User);
             if (user == null) return RedirectToAction("Logout", "Home");
-            return View(_mapper.Map<ProfileModel>(user));
+            return View(await BuildModelAsync(user));
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Index(ProfileModel model)
         {
-            var user = await _userRepository.GetByIdAsync(User.GetUserId());
+            var user = await _userManager.GetUserAsync(User);
             if (user == null) return RedirectToAction("Logout", "Home");
 
             if (model.PhotoFile != null && !FileHelper.IsImage(model.PhotoFile))
                 ModelState.AddModelError("PhotoFile", "Sadece resim dosyası yükleyebilirsiniz!");
 
             if (!ModelState.IsValid)
-            {
-                model.PhotoUrl = user.PhotoUrl;
-                model.UserName = user.UserName;
-                model.Role = user.Role;
-                return View(model);
-            }
-
-            if (await _userRepository.AnyAsync(u => u.Email == model.Email && u.Id != user.Id))
-            {
-                _notyf.Error("Girilen E-Posta Adresi Başka Bir Kullanıcıya Aittir!");
-                model.PhotoUrl = user.PhotoUrl;
-                model.UserName = user.UserName;
-                model.Role = user.Role;
-                return View(model);
-            }
+                return View(await BuildModelAsync(user));
 
             user.FullName = model.FullName;
             user.Email = model.Email;
@@ -69,10 +66,18 @@ namespace EgitimPortali.Controllers
             if (model.PhotoFile != null)
                 user.PhotoUrl = await FileHelper.SaveAsync(model.PhotoFile, _fileProvider, "userPhotos");
             user.Updated = DateTime.Now;
-            await _userRepository.UpdateAsync(user);
+
+            // Identity: güncelle (e-posta tekrarını da kontrol eder)
+            var result = await _userManager.UpdateAsync(user);
+            if (!result.Succeeded)
+            {
+                foreach (var error in result.Errors)
+                    _notyf.Error(error.Description);
+                return View(await BuildModelAsync(user));
+            }
 
             // Cookie'deki ad ve fotoğraf bilgisini yenile
-            await AuthHelper.SignInAsync(HttpContext, user, true);
+            await _signInManager.RefreshSignInAsync(user);
 
             _notyf.Success("Profiliniz güncellendi.");
             return RedirectToAction("Index");
@@ -89,16 +94,18 @@ namespace EgitimPortali.Controllers
                 return RedirectToAction("Index");
             }
 
-            var user = await _userRepository.GetByIdAsync(User.GetUserId());
-            if (user.Password != PasswordHelper.Hash(model.CurrentPassword, _config))
+            var user = await _userManager.GetUserAsync(User);
+
+            // Identity: mevcut parolayı doğrular ve yenisini şifreleyerek kaydeder
+            var result = await _userManager.ChangePasswordAsync(user, model.CurrentPassword, model.NewPassword);
+            if (!result.Succeeded)
             {
-                _notyf.Error("Mevcut parolanız hatalı!");
+                foreach (var error in result.Errors)
+                    _notyf.Error(error.Description);
                 return RedirectToAction("Index");
             }
 
-            user.Password = PasswordHelper.Hash(model.NewPassword, _config);
-            user.Updated = DateTime.Now;
-            await _userRepository.UpdateAsync(user);
+            await _signInManager.RefreshSignInAsync(user);
             _notyf.Success("Parolanız değiştirildi.");
             return RedirectToAction("Index");
         }

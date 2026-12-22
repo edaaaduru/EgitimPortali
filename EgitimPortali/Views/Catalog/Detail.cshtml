@@ -105,6 +105,55 @@
                 </div>
             </div>
 
+            <!-- Bu kursu alanlar -->
+            <div class="card border-0 shadow-sm mb-4" id="students">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h4 mb-0">Bu Kursu Alanlar</h2>
+                        <span class="badge bg-primary">@Model.Students.Count öğrenci</span>
+                    </div>
+
+                    @if (Model.Students.Any())
+                    {
+                        <div class="list-group list-group-flush student-list">
+                            @foreach (var s in Model.Students)
+                            {
+                                <div class="list-group-item px-0 d-flex align-items-center">
+                                    <img src="~/userPhotos/@s.PhotoUrl" class="rounded-circle avatar-sm me-3" alt="@s.FullName">
+                                    <div class="flex-grow-1">
+                                        <div class="fw-semibold">
+                                            @s.FullName
+                                            @if (s.HasReviewed)
+                                            {
+                                                <i class="fas fa-comment-dots text-primary ms-1 small" title="Kursu değerlendirdi"></i>
+                                            }
+                                        </div>
+                                        <div class="small text-muted">Kayıt: @s.EnrolledDate.ToString("dd.MM.yyyy")</div>
+                                    </div>
+                                    <div class="text-end" style="min-width:140px;">
+                                        @if (s.IsCompleted)
+                                        {
+                                            <span class="badge bg-success"><i class="fas fa-award me-1"></i>Tamamladı</span>
+                                        }
+                                        else
+                                        {
+                                            <div class="small text-muted mb-1">%@s.ProgressPercent tamamlandı</div>
+                                            <div class="progress" style="height:6px;">
+                                                <div class="progress-bar" style="width:@s.ProgressPercent%"></div>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">Bu kursa henüz kimse kayıt olmadı. İlk öğrenci sen ol!</p>
+                    }
+                </div>
+            </div>
+
             <!-- Yorumlar -->
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-body p-4">
@@ -138,7 +187,18 @@
                             <div class="d-flex border-top pt-3 mb-3">
                                 <img src="~/userPhotos/@r.UserPhotoUrl" class="rounded-circle avatar-md me-3" alt="@r.UserFullName">
                                 <div>
-                                    <div class="fw-semibold">@r.UserFullName</div>
+                                    @{ var reviewer = Model.Students.FirstOrDefault(x => x.UserId == r.UserId); }
+                                    <div class="fw-semibold">
+                                        @r.UserFullName
+                                        @if (reviewer != null && reviewer.IsCompleted)
+                                        {
+                                            <span class="badge bg-success bg-opacity-10 text-success fw-normal ms-1">Kursu tamamladı</span>
+                                        }
+                                        else if (reviewer != null)
+                                        {
+                                            <span class="badge bg-light text-muted fw-normal ms-1">Kursu alıyor</span>
+                                        }
+                                    </div>
                                     <div class="small">@StarHelper.Render(r.Rating) <span class="text-muted ms-1">@r.Created.ToString("dd.MM.yyyy")</span></div>
                                     <p class="mb-0 mt-1">@r.Comment</p>
                                 </div>

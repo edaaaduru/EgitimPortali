@@ -33,7 +33,7 @@
                             <td>@item.CategoryName</td>
                             <td>@item.InstructorName</td>
                             <td class="text-center">@item.LessonCount</td>
-                            <td class="text-center">@item.StudentCount</td>
+                            <td class="text-center"><a asp-action="Students" asp-route-id="@item.Id" class="font-weight-bold">@item.StudentCount</a></td>
                             <td>
                                 @if (item.ReviewCount > 0)
                                 {
@@ -57,6 +57,7 @@
                             </td>
                             <td class="text-right text-nowrap">
                                 <a asp-controller="Lesson" asp-action="Index" asp-route-courseId="@item.Id" class="btn btn-info btn-sm" title="Dersler"><i class="fas fa-list-ol"></i> Dersler</a>
+                                <a asp-action="Students" asp-route-id="@item.Id" class="btn btn-success btn-sm" title="Kursu Alanlar"><i class="fas fa-user-graduate"></i> Öğrenciler</a>
                                 <a asp-controller="Catalog" asp-action="Detail" asp-route-id="@item.Id" target="_blank" class="btn btn-outline-secondary btn-sm" title="Sitede Gör"><i class="fas fa-eye"></i></a>
                                 <a asp-action="Update" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm" title="Düzenle"><i class="fas fa-edit"></i></a>
                                 <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger btn-sm" title="Sil"><i class="fas fa-trash"></i></a>

@@ -1,19 +1,26 @@
 using AspNetCoreHero.ToastNotification.Abstractions;
 using AutoMapper;
 using EgitimPortali.Helpers;
+using EgitimPortali.Hubs;
 using EgitimPortali.Models;
 using EgitimPortali.Repositories;
 using EgitimPortali.ViewModels;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 
 namespace EgitimPortali.Controllers
 {
+    // Yönetim paneli - Kullanıcı yönetimi ve rol atama (ASP.NET Identity)
     [Authorize(Roles = "Admin")]
     public class UserController : Controller
     {
+        private readonly UserManager<AppUser> _userManager;
+        private readonly RoleManager<AppRole> _roleManager;
         private readonly UserRepository _userRepository;
         private readonly CourseRepository _courseRepository;
         private readonly EnrollmentRepository _enrollmentRepository;
@@ -22,15 +29,16 @@ namespace EgitimPortali.Controllers
         private readonly IMapper _mapper;
         private readonly INotyfService _notyf;
         private readonly IFileProvider _fileProvider;
-        private readonly IConfiguration _config;
+        private readonly IHubContext<AdminHub> _adminHub;
 
-        public static readonly string[] Roles = { "Admin", "Egitmen", "Uye" };
-
-        public UserController(UserRepository userRepository, CourseRepository courseRepository,
+        public UserController(UserManager<AppUser> userManager, RoleManager<AppRole> roleManager,
+            UserRepository userRepository, CourseRepository courseRepository,
             EnrollmentRepository enrollmentRepository, LessonProgressRepository progressRepository,
             ReviewRepository reviewRepository, IMapper mapper, INotyfService notyf,
-            IFileProvider fileProvider, IConfiguration config)
+            IFileProvider fileProvider, IHubContext<AdminHub> adminHub)
         {
+            _userManager = userManager;
+            _roleManager = roleManager;
             _userRepository = userRepository;
             _courseRepository = courseRepository;
             _enrollmentRepository = enrollmentRepository;
@@ -39,17 +47,38 @@ namespace EgitimPortali.Controllers
             _mapper = mapper;
             _notyf = notyf;
             _fileProvider = fileProvider;
-            _config = config;
+            _adminHub = adminHub;
         }
+
+        // AppUser -> UserModel (rolleri ve kilit durumuyla birlikte)
+        private async Task<UserModel> ToModelAsync(AppUser user)
+        {
+            var model = _mapper.Map<UserModel>(user);
+            model.Roles = (await _userManager.GetRolesAsync(user)).ToList();
+            model.IsLockedOut = await _userManager.IsLockedOutAsync(user);
+            return model;
+        }
+
+        private async Task LoadRolesAsync()
+        {
+            var roles = await _roleManager.Roles.OrderBy(r => r.Id).ToListAsync();
+            ViewBag.Roles = roles.Select(r => new SelectListItem { Text = AuthHelper.RoleText(r.Name), Value = r.Name }).ToList();
+        }
+
+        private async Task<int> AdminCountAsync() => (await _userManager.GetUsersInRoleAsync("Admin")).Count;
 
         public async Task<IActionResult> Index()
         {
-            var users = await _userRepository.Where(u => true).OrderBy(u => u.Role).ThenBy(u => u.FullName).ToListAsync();
-            return View(_mapper.Map<List<UserModel>>(users));
+            var users = await _userManager.Users.OrderBy(u => u.FullName).ToListAsync();
+            var models = new List<UserModel>();
+            foreach (var user in users)
+                models.Add(await ToModelAsync(user));
+            return View(models.OrderBy(m => m.Role).ToList());
         }
 
-        public IActionResult Add()
+        public async Task<IActionResult> Add()
         {
+            await LoadRolesAsync();
             return View(new RegisterModel { Role = "Uye" });
         }
 
@@ -60,26 +89,16 @@ namespace EgitimPortali.Controllers
             if (model.PhotoFile != null && !FileHelper.IsImage(model.PhotoFile))
                 ModelState.AddModelError("PhotoFile", "Sadece resim dosyası yükleyebilirsiniz!");
             if (!ModelState.IsValid)
-                return View(model);
-
-            if (await _userRepository.AnyAsync(u => u.UserName == model.UserName))
             {
-                _notyf.Error("Girilen Kullanıcı Adı Kayıtlıdır!");
-                return View(model);
-            }
-            if (await _userRepository.AnyAsync(u => u.Email == model.Email))
-            {
-                _notyf.Error("Girilen E-Posta Adresi Kayıtlıdır!");
+                await LoadRolesAsync();
                 return View(model);
             }
 
-            var user = new User
+            var user = new AppUser
             {
                 FullName = model.FullName,
                 UserName = model.UserName,
                 Email = model.Email,
-                Password = PasswordHelper.Hash(model.Password, _config),
-                Role = Roles.Contains(model.Role) ? model.Role : "Uye",
                 PhotoUrl = "no-img.png",
                 Bio = "",
                 IsActive = true,
@@ -89,77 +108,167 @@ namespace EgitimPortali.Controllers
             if (model.PhotoFile != null)
                 user.PhotoUrl = await FileHelper.SaveAsync(model.PhotoFile, _fileProvider, "userPhotos");
 
-            await _userRepository.AddAsync(user);
+            // Identity: kullanıcı oluştur
+            var result = await _userManager.CreateAsync(user, model.Password);
+            if (!result.Succeeded)
+            {
+                foreach (var error in result.Errors)
+                    _notyf.Error(error.Description);
+                await LoadRolesAsync();
+                return View(model);
+            }
+
+            // Identity: seçilen rolü ata
+            var role = await _roleManager.RoleExistsAsync(model.Role ?? "") ? model.Role : "Uye";
+            await _userManager.AddToRoleAsync(user, role);
+
+            await _adminHub.UpdateCountAsync("userCount", await _userRepository.CountAsync());
             _notyf.Success("Kullanıcı Eklendi.");
             return RedirectToAction("Index");
         }
 
         public async Task<IActionResult> Update(int id)
         {
-            var user = await _userRepository.GetByIdAsync(id);
+            var user = await _userManager.FindByIdAsync(id.ToString());
             if (user == null) return NotFound();
-            return View(_mapper.Map<UserModel>(user));
+            return View(await ToModelAsync(user));
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Update(UserModel model)
         {
-            var user = await _userRepository.GetByIdAsync(model.Id);
+            var user = await _userManager.FindByIdAsync(model.Id.ToString());
             if (user == null) return NotFound();
 
             if (!ModelState.IsValid)
-            {
-                model.PhotoUrl = user.PhotoUrl;
-                return View(model);
-            }
-
-            if (await _userRepository.AnyAsync(u => u.Email == model.Email && u.Id != model.Id))
-            {
-                _notyf.Error("Girilen E-Posta Adresi Başka Bir Kullanıcıya Aittir!");
-                model.PhotoUrl = user.PhotoUrl;
-                return View(model);
-            }
-
-            // Sistemde en az bir yönetici kalmalı
-            if (user.Role == "Admin" && model.Role != "Admin" && await _userRepository.CountAsync(u => u.Role == "Admin") < 2)
-            {
-                _notyf.Error("Sistemde En Az Bir Adet Yönetici Üye Olması Gerekir!");
-                model.PhotoUrl = user.PhotoUrl;
-                return View(model);
-            }
-
-            // Kursu olan eğitmen, üye yapılamaz
-            if (user.Role == "Egitmen" && model.Role == "Uye" && await _courseRepository.AnyAsync(c => c.InstructorId == user.Id))
-            {
-                _notyf.Error("Bu eğitmenin kursları var! Önce kursları başka eğitmene aktarınız.");
-                model.PhotoUrl = user.PhotoUrl;
-                return View(model);
-            }
+                return View(await ToModelAsync(user));
 
             user.FullName = model.FullName;
             user.Email = model.Email;
-            user.Role = Roles.Contains(model.Role) ? model.Role : user.Role;
             user.Bio = model.Bio;
             user.IsActive = model.IsActive;
             user.Updated = DateTime.Now;
-            await _userRepository.UpdateAsync(user);
+
+            var result = await _userManager.UpdateAsync(user);
+            if (!result.Succeeded)
+            {
+                foreach (var error in result.Errors)
+                    _notyf.Error(error.Description);
+                return View(await ToModelAsync(user));
+            }
+
+            // Yönetici yeni parola girdiyse: Identity ile parolayı sıfırla
+            if (!string.IsNullOrWhiteSpace(model.NewPassword))
+            {
+                var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+                var passResult = await _userManager.ResetPasswordAsync(user, token, model.NewPassword);
+                if (!passResult.Succeeded)
+                {
+                    foreach (var error in passResult.Errors)
+                        _notyf.Error(error.Description);
+                    return View(await ToModelAsync(user));
+                }
+            }
+
             _notyf.Success("Kullanıcı Güncellendi.");
             return RedirectToAction("Index");
         }
 
+        // Hatalı girişler yüzünden kilitlenen hesabın kilidini açar
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Unlock(int id)
+        {
+            var user = await _userManager.FindByIdAsync(id.ToString());
+            if (user == null) return NotFound();
+
+            await _userManager.SetLockoutEndDateAsync(user, null);
+            await _userManager.ResetAccessFailedCountAsync(user);
+            _notyf.Success($"{user.FullName} hesabının kilidi açıldı.");
+            return RedirectToAction("Index");
+        }
+
+        // ---------- Rol atama ----------
+
+        public async Task<IActionResult> Roles(int id)
+        {
+            var user = await _userManager.FindByIdAsync(id.ToString());
+            if (user == null) return NotFound();
+
+            var userRoles = await _userManager.GetRolesAsync(user);
+            var roles = await _roleManager.Roles.OrderBy(r => r.Id).ToListAsync();
+
+            var model = new UserRolesModel
+            {
+                UserId = user.Id,
+                UserName = user.UserName,
+                FullName = user.FullName,
+                PhotoUrl = user.PhotoUrl,
+                Roles = roles.Select(r => new RoleCheckItem
+                {
+                    RoleName = r.Name,
+                    Description = r.Description,
+                    IsAssigned = userRoles.Contains(r.Name)
+                }).ToList()
+            };
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Roles(UserRolesModel model)
+        {
+            var user = await _userManager.FindByIdAsync(model.UserId.ToString());
+            if (user == null) return NotFound();
+
+            var currentRoles = await _userManager.GetRolesAsync(user);
+            var selectedRoles = model.Roles.Where(r => r.IsAssigned).Select(r => r.RoleName).ToList();
+
+            if (!selectedRoles.Any())
+            {
+                _notyf.Error("Kullanıcının en az bir rolü olmalıdır!");
+                return RedirectToAction("Roles", new { id = user.Id });
+            }
+
+            // Sistemde en az bir yönetici kalmalı
+            if (currentRoles.Contains("Admin") && !selectedRoles.Contains("Admin") && await AdminCountAsync() < 2)
+            {
+                _notyf.Error("Sistemde En Az Bir Adet Yönetici Üye Olması Gerekir!");
+                return RedirectToAction("Roles", new { id = user.Id });
+            }
+
+            // Kursu olan eğitmenin Eğitmen rolü kaldırılamaz
+            if (currentRoles.Contains("Egitmen") && !selectedRoles.Contains("Egitmen")
+                && await _courseRepository.AnyAsync(c => c.InstructorId == user.Id))
+            {
+                _notyf.Error("Bu eğitmenin kursları var! Önce kursları başka eğitmene aktarınız.");
+                return RedirectToAction("Roles", new { id = user.Id });
+            }
+
+            // Identity: rolleri güncelle
+            await _userManager.RemoveFromRolesAsync(user, currentRoles.Except(selectedRoles));
+            await _userManager.AddToRolesAsync(user, selectedRoles.Except(currentRoles));
+
+            // Not: Roller Cookie'de saklandığı için kullanıcı yeni rolleriyle bir sonraki girişinde tanınır
+            _notyf.Success($"{user.FullName} kullanıcısının rolleri güncellendi. Değişiklik kullanıcının bir sonraki girişinde geçerli olur.");
+            return RedirectToAction("Index");
+        }
+
+        // ---------- Silme ----------
+
         public async Task<IActionResult> Delete(int id)
         {
-            var user = await _userRepository.GetByIdAsync(id);
+            var user = await _userManager.FindByIdAsync(id.ToString());
             if (user == null) return NotFound();
-            return View(_mapper.Map<UserModel>(user));
+            return View(await ToModelAsync(user));
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(UserModel model)
         {
-            var user = await _userRepository.GetByIdAsync(model.Id);
+            var user = await _userManager.FindByIdAsync(model.Id.ToString());
             if (user == null) return NotFound();
 
             if (user.Id == User.GetUserId())
@@ -167,7 +276,7 @@ namespace EgitimPortali.Controllers
                 _notyf.Error("Kendi hesabınızı silemezsiniz!");
                 return RedirectToAction("Index");
             }
-            if (user.Role == "Admin" && await _userRepository.CountAsync(u => u.Role == "Admin") < 2)
+            if (await _userManager.IsInRoleAsync(user, "Admin") && await AdminCountAsync() < 2)
             {
                 _notyf.Error("Sistemde En Az Bir Adet Yönetici Üye Olması Gerekir!");
                 return RedirectToAction("Index");
@@ -183,7 +292,10 @@ namespace EgitimPortali.Controllers
             await _reviewRepository.DeleteRangeAsync(await _reviewRepository.Where(r => r.UserId == user.Id).ToListAsync());
             await _enrollmentRepository.DeleteRangeAsync(await _enrollmentRepository.Where(e => e.UserId == user.Id).ToListAsync());
 
-            await _userRepository.DeleteAsync(user.Id);
+            // Identity: kullanıcıyı sil (rol eşleşmeleri de silinir)
+            await _userManager.DeleteAsync(user);
+
+            await _adminHub.UpdateCountAsync("userCount", await _userRepository.CountAsync());
             _notyf.Success("Kullanıcı Silindi.");
             return RedirectToAction("Index");
         }

@@ -1,10 +1,12 @@
 using AspNetCoreHero.ToastNotification.Abstractions;
 using AutoMapper;
+using EgitimPortali.Hubs;
 using EgitimPortali.Models;
 using EgitimPortali.Repositories;
 using EgitimPortali.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 
 namespace EgitimPortali.Controllers
 {
@@ -15,13 +17,23 @@ namespace EgitimPortali.Controllers
         private readonly CourseRepository _courseRepository;
         private readonly IMapper _mapper;
         private readonly INotyfService _notyf;
+        private readonly IHubContext<AdminHub> _adminHub;
 
-        public CategoryController(CategoryRepository categoryRepository, CourseRepository courseRepository, IMapper mapper, INotyfService notyf)
+        public CategoryController(CategoryRepository categoryRepository, CourseRepository courseRepository, IMapper mapper, INotyfService notyf,
+            IHubContext<AdminHub> adminHub)
         {
             _categoryRepository = categoryRepository;
             _courseRepository = courseRepository;
             _mapper = mapper;
             _notyf = notyf;
+            _adminHub = adminHub;
+        }
+
+        // SignalR: kategori sayısını ve bildirimi panele gönderir (hocanın örneğindeki gibi)
+        private async Task SendCategoryUpdateAsync(string message)
+        {
+            await _adminHub.NotifyAdminsAsync(message, "fa-folder-open", "secondary");
+            await _adminHub.UpdateCountAsync("categoryCount", await _categoryRepository.CountAsync(c => c.IsActive));
         }
 
         public async Task<IActionResult> Index()
@@ -53,6 +65,7 @@ namespace EgitimPortali.Controllers
             category.Created = DateTime.Now;
             category.Updated = DateTime.Now;
             await _categoryRepository.AddAsync(category);
+            await SendCategoryUpdateAsync($"Kategori eklendi: {category.Name}");
             _notyf.Success("Kategori Eklendi.");
             return RedirectToAction("Index");
         }
@@ -85,6 +98,7 @@ namespace EgitimPortali.Controllers
             category.IsActive = model.IsActive;
             category.Updated = DateTime.Now;
             await _categoryRepository.UpdateAsync(category);
+            await SendCategoryUpdateAsync($"Kategori güncellendi: {category.Name}");
             _notyf.Success("Kategori Güncellendi.");
             return RedirectToAction("Index");
         }
@@ -107,6 +121,7 @@ namespace EgitimPortali.Controllers
             }
 
             await _categoryRepository.DeleteAsync(model.Id);
+            await SendCategoryUpdateAsync("Bir kategori silindi.");
             _notyf.Success("Kategori Silindi.");
             return RedirectToAction("Index");
         }

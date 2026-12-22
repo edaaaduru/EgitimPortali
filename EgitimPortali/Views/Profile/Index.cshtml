@@ -18,10 +18,10 @@
                     <img src="~/userPhotos/@Model.PhotoUrl" class="rounded-circle avatar-lg mb-3" alt="Profil fotoğrafı">
                     <h2 class="h5 mb-0">@Model.FullName</h2>
                     <div class="small text-muted">@@@Model.UserName</div>
-                    <span class="badge bg-primary mt-2">@(Model.Role == "Admin" ? "Yönetici" : Model.Role == "Egitmen" ? "Eğitmen" : "Üye")</span>
+                    <span class="badge bg-primary mt-2">@Model.Roles</span>
                     <hr>
                     <a asp-controller="Learn" asp-action="MyCourses" class="btn btn-outline-primary btn-sm w-100 mb-2">Kurslarım</a>
-                    @if (Model.Role == "Admin" || Model.Role == "Egitmen")
+                    @if (User.IsInRole("Admin") || User.IsInRole("Egitmen"))
                     {
                         <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-secondary btn-sm w-100">Yönetim Paneli</a>
                     }
@@ -74,6 +74,7 @@
                             <div class="col-md-4">
                                 <label class="form-label" for="NewPassword">Yeni Parola</label>
                                 <input type="password" id="NewPassword" name="NewPassword" class="form-control" required minlength="6" />
+                                <div class="form-text">En az 6 karakter; büyük harf, küçük harf ve rakam içermeli.</div>
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label" for="NewPasswordConfirm">Yeni Parola Tekrar</label>

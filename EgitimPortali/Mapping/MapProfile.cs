@@ -8,8 +8,14 @@ namespace EgitimPortali.Mapping
     {
         public MapProfile()
         {
-            CreateMap<User, UserModel>();
-            CreateMap<User, ProfileModel>();
+            // Identity kullanıcısı -> ViewModel (roller controller'da ayrıca doldurulur)
+            CreateMap<AppUser, UserModel>()
+                .ForMember(d => d.Roles, o => o.Ignore())
+                .ForMember(d => d.NewPassword, o => o.Ignore());
+            CreateMap<AppUser, ProfileModel>()
+                .ForMember(d => d.Roles, o => o.Ignore());
+            CreateMap<AppRole, RoleModel>()
+                .ForMember(d => d.UserCount, o => o.Ignore());
 
             CreateMap<Category, CategoryModel>()
                 .ForMember(d => d.CourseCount, o => o.MapFrom(s => s.Courses != null ? s.Courses.Count : 0));

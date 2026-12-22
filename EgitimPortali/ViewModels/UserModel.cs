@@ -16,8 +16,9 @@ namespace EgitimPortali.ViewModels
         [EmailAddress(ErrorMessage = "Geçerli bir E-Posta adresi giriniz!")]
         public string Email { get; set; }
 
-        [Display(Name = "Rol")]
-        public string Role { get; set; }
+        // Kullanıcının rolleri (Identity: AspNetUserRoles)
+        [Display(Name = "Roller")]
+        public List<string> Roles { get; set; } = new();
 
         [Display(Name = "Fotoğraf")]
         public string PhotoUrl { get; set; }
@@ -25,11 +26,16 @@ namespace EgitimPortali.ViewModels
         [Display(Name = "Hakkında")]
         public string Bio { get; set; }
 
-        public string RoleName => Role switch
-        {
-            "Admin" => "Yönetici",
-            "Egitmen" => "Eğitmen",
-            _ => "Üye"
-        };
+        [Display(Name = "Yeni Parola")]
+        [DataType(DataType.Password)]
+        public string NewPassword { get; set; }   // Yönetici düzenlerken; boş bırakılırsa değişmez
+
+        public bool IsLockedOut { get; set; }      // Hatalı girişler yüzünden kilitli mi?
+
+        public string Role => Roles.Contains("Admin") ? "Admin" : Roles.Contains("Egitmen") ? "Egitmen" : "Uye";
+
+        public string RoleName => Roles.Any()
+            ? string.Join(", ", Roles.Select(Helpers.AuthHelper.RoleText))
+            : "Rol yok";
     }
 }

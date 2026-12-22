@@ -21,7 +21,7 @@ namespace EgitimPortali.ViewModels
 
         public string PhotoUrl { get; set; }
 
-        public string Role { get; set; }
+        public string Roles { get; set; }   // Görüntüleme için: "Yönetici, Eğitmen"
 
         [Display(Name = "Yeni Fotoğraf")]
         public IFormFile PhotoFile { get; set; }
@@ -37,6 +37,7 @@ namespace EgitimPortali.ViewModels
         [Display(Name = "Yeni Parola")]
         [Required(ErrorMessage = "Yeni Parola Giriniz!")]
         [MinLength(6, ErrorMessage = "Parola en az 6 karakter olmalıdır!")]
+        [RegularExpression("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).+$", ErrorMessage = "Parola en az bir büyük harf, bir küçük harf ve bir rakam içermelidir!")]
         [DataType(DataType.Password)]
         public string NewPassword { get; set; }
 

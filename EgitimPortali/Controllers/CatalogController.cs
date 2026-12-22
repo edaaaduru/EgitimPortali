@@ -2,6 +2,8 @@ using AutoMapper;
 using EgitimPortali.Helpers;
 using EgitimPortali.Repositories;
 using EgitimPortali.ViewModels;
+using EgitimPortali.Models;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,18 +16,18 @@ namespace EgitimPortali.Controllers
 
         private readonly CourseRepository _courseRepository;
         private readonly CategoryRepository _categoryRepository;
-        private readonly UserRepository _userRepository;
+        private readonly UserManager<AppUser> _userManager;
         private readonly EnrollmentRepository _enrollmentRepository;
         private readonly LessonProgressRepository _progressRepository;
         private readonly IMapper _mapper;
 
         public CatalogController(CourseRepository courseRepository, CategoryRepository categoryRepository,
-            UserRepository userRepository, EnrollmentRepository enrollmentRepository,
+            UserManager<AppUser> userManager, EnrollmentRepository enrollmentRepository,
             LessonProgressRepository progressRepository, IMapper mapper)
         {
             _courseRepository = courseRepository;
             _categoryRepository = categoryRepository;
-            _userRepository = userRepository;
+            _userManager = userManager;
             _enrollmentRepository = enrollmentRepository;
             _progressRepository = progressRepository;
             _mapper = mapper;
@@ -93,6 +95,26 @@ namespace EgitimPortali.Controllers
             foreach (var r in approvedReviews)
                 model.RatingCounts[r.Rating]++;
 
+            // Bu kursu alan öğrenciler (kayıt tarihi en yeni olan üstte)
+            var lessonCount = model.Lessons.Count;
+            var completedCounts = await _progressRepository.GetCompletedCountsByUserAsync(id);
+            model.Students = course.Enrollments
+                .Where(e => e.IsActive && e.User != null)
+                .OrderByDescending(e => e.Created)
+                .Select(e => new CourseStudentModel
+                {
+                    UserId = e.UserId,
+                    FullName = e.User.FullName,
+                    PhotoUrl = e.User.PhotoUrl,
+                    EnrolledDate = e.Created,
+                    IsCompleted = e.IsCompleted,
+                    ProgressPercent = e.IsCompleted ? 100
+                        : lessonCount == 0 ? 0
+                        : (int)Math.Round(completedCounts.GetValueOrDefault(e.UserId) * 100.0 / lessonCount),
+                    HasReviewed = approvedReviews.Any(r => r.UserId == e.UserId)
+                })
+                .ToList();
+
             if (userId > 0)
             {
                 model.IsEnrolled = course.Enrollments.Any(e => e.UserId == userId);
@@ -107,8 +129,8 @@ namespace EgitimPortali.Controllers
 
         public async Task<IActionResult> Instructor(int id)
         {
-            var instructor = await _userRepository.GetByIdAsync(id);
-            if (instructor == null || (instructor.Role != "Egitmen" && instructor.Role != "Admin"))
+            var instructor = await _userManager.FindByIdAsync(id.ToString());
+            if (instructor == null || (!await _userManager.IsInRoleAsync(instructor, "Egitmen") && !await _userManager.IsInRoleAsync(instructor, "Admin")))
                 return NotFound();
 
             var courses = await _courseRepository.GetWithDetails()

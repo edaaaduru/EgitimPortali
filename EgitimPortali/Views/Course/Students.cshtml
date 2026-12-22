@@ -1,0 +1,81 @@
+@model List<CourseStudentModel>
+@{
+    var course = (CourseModel)ViewBag.Course;
+    ViewData["Title"] = "Kursu Alanlar - " + course.Title;
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold text-primary">
+            <i class="fas fa-user-graduate mr-1"></i> @course.Title - Kursu Alan Öğrenciler
+        </h6>
+        <div>
+            <a asp-controller="Catalog" asp-action="Detail" asp-route-id="@course.Id" target="_blank" class="btn btn-outline-secondary btn-sm"><i class="fas fa-eye"></i> Sitede Gör</a>
+            <a asp-action="Index" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left"></i> Kurslara Dön</a>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="row mb-3 text-center">
+            <div class="col-md-4 mb-2">
+                <div class="border rounded p-2"><div class="h4 mb-0 font-weight-bold">@Model.Count</div><small class="text-muted">Toplam öğrenci</small></div>
+            </div>
+            <div class="col-md-4 mb-2">
+                <div class="border rounded p-2"><div class="h4 mb-0 font-weight-bold text-success">@Model.Count(s => s.IsCompleted)</div><small class="text-muted">Kursu tamamlayan</small></div>
+            </div>
+            <div class="col-md-4 mb-2">
+                <div class="border rounded p-2"><div class="h4 mb-0 font-weight-bold text-warning">@Model.Count(s => s.HasReviewed)</div><small class="text-muted">Yorum yapan</small></div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="thead-light">
+                    <tr><th>Öğrenci</th><th>Kayıt Tarihi</th><th style="min-width:160px;">İlerleme</th><th>Yorumu</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model)
+                    {
+                        <tr>
+                            <td>
+                                <img src="~/userPhotos/@s.PhotoUrl" class="rounded-circle mr-2" style="width:32px;height:32px;object-fit:cover;" alt="">
+                                <span class="font-weight-bold">@s.FullName</span>
+                            </td>
+                            <td>@s.EnrolledDate.ToString("dd.MM.yyyy")</td>
+                            <td>
+                                @if (s.IsCompleted)
+                                {
+                                    <span class="badge badge-success"><i class="fas fa-award"></i> Tamamladı</span>
+                                }
+                                else
+                                {
+                                    <div class="small text-muted">%@s.ProgressPercent</div>
+                                    <div class="progress" style="height:6px;"><div class="progress-bar" style="width:@s.ProgressPercent%"></div></div>
+                                }
+                            </td>
+                            <td>
+                                @if (s.HasReviewed)
+                                {
+                                    <div>@StarHelper.Render(s.Rating ?? 0)
+                                        @if (!s.ReviewApproved)
+                                        {
+                                            <span class="badge badge-warning ml-1">Onay bekliyor</span>
+                                        }
+                                    </div>
+                                    <small class="text-muted">@s.Comment</small>
+                                }
+                                else
+                                {
+                                    <small class="text-muted">-</small>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr><td colspan="4" class="text-center text-muted">Bu kursa henüz kayıtlı öğrenci yok.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
